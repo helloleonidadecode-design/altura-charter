@@ -44,20 +44,30 @@ window.createGlobe=function(canvas){
     }
   }
   let angle=41,pitch=20,target=50,tilt=27,arc=[],active=false,frame=0,last=0;
+  let drag=null,vel=0,latVel=0,home=target,homeTilt=tilt,touchTime=0,routeStart=0,hover=0,lean=0;
+  const cap=t=>Math.max(-76,Math.min(76,t))
+  const turn=(x,y)=>x+((y-x)%360+540)%360-180
   const still=matchMedia('(prefers-reduced-motion: reduce)');
   function draw(time){
     if(!active)return;
     frame=still.matches?0:requestAnimationFrame(draw);
     if(time-last<32&&!still.matches)return;
+    const dt=Math.max(.01,Math.min(2.4,(time-last)*.03))
     last=time;
+    if(!drag&&!still.matches){
+      target+=vel*dt;tilt=cap(tilt+latVel*dt)
+      vel*=.89**dt;latVel*=.89**dt
+      if(touchTime&&time-touchTime>5700){reset();touchTime=0}
+    }
     const w=canvas.clientWidth,s=Math.floor(w*Math.min(devicePixelRatio,1.6));
     if(!w)return;
     if(canvas.width!==s)canvas.width=canvas.height=s;
     ctx.setTransform(s/1000,0,0,s/1000,0,0);
     ctx.clearRect(0,0,1000,1000);
-    angle+=(target-angle)*(still.matches?1:.074);
-    pitch+=(tilt-pitch)*(still.matches?1:.074);
-    const spin=(angle+(still.matches?0:Math.sin(time*.00036)*3.2))*R;
+    const gain=drag||still.matches?1:1-.886**dt
+    angle+=(target+hover-angle)*gain
+    pitch+=(tilt+lean-pitch)*gain
+    const spin=(angle+(still.matches||drag?0:Math.sin(time*.00036)*2.2))*R;
     const sa=Math.sin(spin),ca=Math.cos(spin),sb=Math.sin(pitch*R),cb=Math.cos(pitch*R);
     const r=422;
     function screen([x,y,z],height=1){
@@ -94,10 +104,11 @@ window.createGlobe=function(canvas){
     const projected=arc.map(({v,h})=>screen(v,h));
     ctx.lineWidth=3.4;ctx.strokeStyle='#ff454d';ctx.shadowBlur=14;ctx.shadowColor='#e92c49';
     ctx.beginPath();
-    projected.forEach(([x,y,z],i)=>{if(!i||z<0)ctx.moveTo(x,y);else ctx.lineTo(x,y)});
+    const reveal=still.matches?1:Math.min(1,(time-routeStart)/1120)
+    projected.forEach(([x,y,z],i)=>{if(i>100*(1-(1-reveal)**3))return;if(!i||z<0||projected[i-1][2]<0)ctx.moveTo(x,y);else ctx.lineTo(x,y)})
     ctx.stroke();
     function point([x,y,d],radius,fill){if(d<0)return;ctx.fillStyle=fill;ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill()}
-    const t=still.matches?.52:(time*.00021)%1;
+    const t=still.matches?.52:Math.max(0,(time-routeStart)*.00027)%1;
     for(const p of [projected[0],projected.at(-1)]){
       point(p,18,'#ff42523b');point(p,9,'#fff');point(p,6,'#f62e41');
     }
@@ -108,8 +119,52 @@ window.createGlobe=function(canvas){
   new IntersectionObserver(entries=>{active=entries[0].isIntersecting;restart()}).observe(canvas);
   addEventListener('resize',restart);
   still.addEventListener('change',restart);
+  function reset(){
+    vel=latVel=hover=lean=0
+    target=turn(angle,home);tilt=homeTilt
+    if(still.matches)restart()
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    if(e.button!==0||drag)return
+    drag={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp}
+    target=angle;tilt=pitch;vel=latVel=hover=lean=0
+    canvas.setPointerCapture(e.pointerId)
+  })
+  canvas.addEventListener('pointermove',e=>{
+    const rect=canvas.getBoundingClientRect()
+    if(!drag){
+      if(e.pointerType==='mouse'&&!still.matches){
+        hover=8*((e.clientX-rect.left)/rect.width-.5)
+        lean=6*((e.clientY-rect.top)/rect.height-.5)
+      }
+      return
+    }
+    if(e.pointerId!==drag.id)return
+    const dx=(drag.x-e.clientX)*164/rect.width,dy=(e.clientY-drag.y)*139/rect.height
+    const rate=33/Math.max(12,e.timeStamp-drag.time)
+    target+=dx;tilt=cap(tilt+dy)
+    vel=Math.max(-4,Math.min(4,dx*rate));latVel=Math.max(-3,Math.min(3,dy*rate))
+    drag.x=e.clientX;drag.y=e.clientY;drag.time=e.timeStamp
+    touchTime=performance.now()
+    if(still.matches)restart()
+  })
+  canvas.addEventListener('lostpointercapture',e=>{
+    if(!drag||drag.id!==e.pointerId)return
+    if(e.timeStamp-drag.time>85)vel=latVel=0
+    drag=null;touchTime=performance.now()
+  })
+  canvas.addEventListener('pointerleave',()=>{hover=lean=0})
+  canvas.addEventListener('dblclick',reset)
+  canvas.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key==='Home'){e.preventDefault();reset();return}
+    const move={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowDown:[0,-9],ArrowUp:[0,9]}[e.key]
+    if(!move)return
+    e.preventDefault();vel=latVel=0;target+=move[0];tilt=cap(tilt+move[1]);touchTime=performance.now()
+    if(still.matches)restart()
+  })
   return {set(a,b){
-    target=(a[1]+b[1])/2-4;tilt=(a[0]+b[0])/2-5;
+    home=(a[1]+turn(a[1],b[1]))/2-4;homeTilt=(a[0]+b[0])/2-5
+    reset();touchTime=0;routeStart=performance.now()
     const p=vector(...a),q=vector(...b);
     arc=Array.from({length:101},(_,i)=>{
       const t=i/100,v=p.map((x,n)=>x+(q[n]-x)*t);

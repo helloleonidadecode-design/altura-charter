@@ -4,6 +4,8 @@ A private charter concept built with Three.js and GSAP ScrollTrigger. The aircra
 
 [Open the GitHub Pages demo](https://helloleonidadecode-design.github.io/altura-charter/)
 
+[Play the tour](https://helloleonidadecode-design.github.io/altura-charter/?v=5#tour) or [watch the finale](https://helloleonidadecode-design.github.io/altura-charter/?v=5#finale). On the globe, drag to rotate, select a route to recenter, or use the arrow keys and Enter.
+
 [Replay the landing](https://helloleonidadecode-design.github.io/altura-charter/#arrival) to jump directly to the approach. The last chapter button starts the same short sequence.
 
 ## Development
@@ -11,7 +13,7 @@ A private charter concept built with Three.js and GSAP ScrollTrigger. The aircra
 Serve the root directory over HTTP, for example with `python -m http.server 8000`, then visit `http://localhost:8000/`. The checked-in build runs without a package install.
 
 - Edit the page in `index.html`, styles in `style.css` and booking, gallery, routes and globe in `app.js`.
-- Edit the aircraft geometry in `src/aircraft.js`, runway and contact effects in `src/airfield.js`, interior views in `src/rooms.js` and scroll sequence in `src/flight.js`.
+- Edit the aircraft geometry in `src/aircraft.js`, runway and contact effects in `src/airfield.js`, approach physics in `src/motion.js`, 3D interiors and camera in `src/interior.js` and `src/rooms.js` and scroll sequence in `src/flight.js`.
 - After changing the 3D source, run `npm install` followed by `npm run build` and commit the updated root `flight.js` bundle. GitHub Pages serves the root of `main`.
 - The pre-rendered aircraft views under `media` provide a fallback on browsers without WebGL 2. Reduced motion uses discrete chapter views.
 

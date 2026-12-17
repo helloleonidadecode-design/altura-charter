@@ -2,6 +2,7 @@ import {gsap} from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {buildJet} from './aircraft'
 import {roomCamera} from './rooms'
+import {landingShot,landscape,contact} from './motion'
 gsap.registerPlugin(ScrollTrigger)
 ScrollTrigger.config({ignoreMobileResize:true})
 const one=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll(s))
@@ -20,7 +21,7 @@ function measure(){W=innerWidth;H=stage.offsetHeight;portrait=W/H<.834}
 function setup(){
  if(!reduced.matches&&craft.getContext('webgl2',{alpha:true,antialias:true})){
     try{
-      draw=buildJet(craft);cabin=roomCamera(draw.renderer,rooms)
+      draw=buildJet(craft);cabin=roomCamera(draw)
     }catch(err){console.warn('Switching to pre-rendered aircraft',err);draw=null}
  }
 }
@@ -41,6 +42,7 @@ function stop(){
  flightTrigger?.update()
  flightTrigger?.getTween()?.progress(1)
  tour=null
+ wake()
  if(quality<1&&cache>=.602&&scrollY<story.offsetHeight)openingScene(cache,true)
  play.classList.remove('on');play.lastElementChild.textContent='Play tour'
  play.setAttribute('aria-label','Play flight tour')
@@ -81,13 +83,38 @@ for(const ev of ['wheel','touchstart','keydown'])window.addEventListener(ev,e=>{
 document.addEventListener('click',e=>{if(!play.contains(e.target))stop()},true)
 one('#scroll').onclick=()=>jump(story,keys[1])
 one('#skip').onclick=()=>{stop();one('#plan').scrollIntoView()}
-let cache=-1
+let cache=-1,idleSeconds=0,standby=0,lastIdle=0
+const airPicture=one('#air-picture')
+let slowFrames=0,lowPower=false
+function idle(now){
+ standby=0
+ if(!draw||document.hidden||reduced.matches||tour||cache<.953||craft.parentElement!==space||scrollY>story.offsetHeight-H*.25)return
+ if(lowPower){
+   airPicture.classList.add('drift')
+   return
+ }
+ if(now-lastIdle>=32){
+   idleSeconds+=Math.min(.09,(now-lastIdle)/1000)
+   lastIdle=now
+   const pose=landingShot(cache,W/H,idleSeconds)
+   landscape(runway,pose,W/H)
+   draw(pose,Math.max(.93,quality))
+ }
+ standby=requestAnimationFrame(idle)
+}
+function wake(){
+ if(!standby&&!tour&&cache>=.953&&scrollY<=story.offsetHeight-H*.25)standby=requestAnimationFrame(idle)
+}
+document.addEventListener('visibilitychange',wake)
 // Lower the drawing-buffer cost only if consecutive animation frames
 // miss the time budget. Restore crisp detail as soon as the view rests.
 let lastDraw=0,overruns=0,fast=0,quality=1,restFrame
 function paint(pos){
  const now=performance.now(),elapsed=now-lastDraw
  lastDraw=now
+ if(elapsed>80&&elapsed<3000)slowFrames++
+ else if(elapsed<45)slowFrames=Math.max(0,slowFrames-1)
+ if(slowFrames>=3)lowPower=true
  if(elapsed>1600)overruns=0
  else if(elapsed>42)overruns++
  else overruns=Math.max(0,overruns-1)
@@ -95,14 +122,16 @@ function paint(pos){
  if(fast>45&&quality<1){quality=Math.min(1,quality*1.18);fast=0}
  if(overruns>=3){quality=Math.max(.55,quality*.78);overruns=0}
  draw(pos,quality)
- if(quality<1)restFrame=setTimeout(()=>{
-   if(!tour)draw(pos,1)
+ if(quality<1&&!tour)restFrame=setTimeout(()=>{
+   if(!tour&&(!standby||lowPower))draw(pos,1)
  },220)
 }
 function openingScene(progress,force=false){
  if(progress===cache&&!force)return
  clearTimeout(restFrame)
  cache=progress
+ if(cache<=.953){idleSeconds=0;airPicture.classList.remove('drift')}
+ else wake()
  let p=reduced.matches?keys[Math.min(5,Math.floor(progress*5.7))]:progress
  const fade=1-ease(p,.012,.085)
  opacity(opening,fade)
@@ -112,8 +141,8 @@ function openingScene(progress,force=false){
  // then tracks the flight on a single continuous camera path.
  const approach=lin(p,0,.158)
  const z=Math.exp(3.62*approach**2.19)
- const through=ease(p,.117,.15)
- opacity(plane,through>=1?0:1)
+ const through=ease(p,.12,.147)
+ opacity(plane,draw?1-through:through>=1?0:1)
  plane.style.transform='scale('+z+')'
  sky.style.transform='scale('+(1+.16*approach-.11*ease(p,.681,.92))+')'
  const times=[[.115,.163,.225,.288],[.235,.288,.373,.438],[.385,.438,.509,.579],[.533,.579,.605,.651]]
@@ -123,12 +152,12 @@ function openingScene(progress,force=false){
    if(p>a&&p<d)layers.push([i,lin(p,a,d),ease(p,a,b)])
  }
  const outside=p>=.602
- const rendered=draw&&layers.length&&cabin(layers,W,H)
+ const rendered=draw&&p>.103&&p<.602&&cabin(p,W,H,quality)
  rooms.forEach((img,i)=>{
    const [a,b,c,d]=times[i]
    const alpha=ease(p,i===0?.113:a,b)*(1-ease(p,i===3?c:times[i+1][1]-.007,d))
    img.style.zIndex=i+2
-   opacity(img,rendered&&i<3?0:alpha)
+   opacity(img,draw?0:alpha)
    if(alpha>0&&(!rendered||i===3)){
      const f=lin(p,a,d)
      img.style.transformOrigin=i===2?'78% 36%':i===1?'50% 44%':'50% 50%'
@@ -136,64 +165,35 @@ function openingScene(progress,force=false){
    }
  })
  if((rendered||outside)&&craft.parentElement!==space)space.append(craft)
- opacity(space,rendered?through:outside?1:0)
+ opacity(space,rendered?ease(p,.108,.128)*(1-ease(p,.588,.602)):outside?(draw?ease(p,.602,.645):1):0)
  if(!outside)opacity(runway,0)
  opacity(shadow,0)
  if(rendered){
    opacity(craft,1)
    opacity(aBackup,0)
    // A soft reflection over the windscreen replaces the hard polygon cut.
-   const edge=ease(p,.122,.147)
-   space.style.maskImage=edge<1?'radial-gradient(ellipse '+(26+138*edge)+'% '+(13+129*edge)+'% at 50% '+(portrait?38:42)+'%, black 42%, transparent 100%)':'none'
+   const edge=ease(p,.112,.148)
+   space.style.maskImage=edge<1?'radial-gradient(ellipse '+(10+104*edge)+'% '+(9+102*edge)+'% at 50% '+(portrait?38:42)+'%, black 62%, transparent 100%)':'none'
  }else if(outside){
    space.style.maskImage='none'
-   const out=ease(p,.611,.769),track=ease(p,.751,.943)
-   const approach=ease(p,.751,.842),level=ease(p,.85,.936)
-   const ground=ease(p,.765,.827)
-   const deploy=ease(p,.751,.819),touch=.862,brake=.938
-   const sink=1-lin(p,.778,touch)
-   const alt=5.3*sink*(.47+.53*sink)
-   const roll=lin(p,touch,brake)
-   // Integrate forward speed, so horizon, pavement and tyres agree on
-   // distance and stop together. Main contact precedes the nose wheel.
-   const speed=1-ease(p,touch,brake)
-   const distance=1060*(Math.min(p-touch,0)+(brake-touch)*(roll-roll**3+.5*roll**4-.5))
-   const bump=Math.sin(Math.PI*lin(p,touch,.879))
-   const pitch=.023*ease(p,.725,.816)+.042*ease(p,.814,.859)-.065*ease(p,.867,.906)-.005*Math.sin(Math.PI*lin(p,.906,.922))
-   const compression=.069*ease(p,touch,.875)+.109*bump-.021*Math.sin(Math.PI*lin(p,.879,.905))
-   const opening=ease(p,.941,.995)
-   const aspect=W/H
-   const cruise=portrait?26.7:Math.max(29.1,14.1*aspect)
-   const stopSpan=portrait?27.5:Math.max(27.7,14.1*aspect)
-   const wide=mix(cruise,stopSpan,track)
-   const span=wide*Math.exp(Math.log((portrait?.145:.318)/wide)*(1-out))
-   const az=.067+.28*ease(p,.663,.777)+.141*track+.044*Math.sin(track*Math.PI)
-   const el=.012+.113*ease(p,.645,.754)-.098*approach+.034*level+(portrait?.074:0)*approach
-   const fy=mix(.155,.785,out**2.68)-.69*approach-.159*bump+.106*level+(portrait?1.32:0)*approach
-   const bank=.042*Math.sin(out*Math.PI)-.018*Math.sin(Math.PI*track)
-   const focus=mix(.08,-.43,out**2.24)+(portrait?.42:.67)*track
-   const pos={az,el,span,focus,fy,fz:1.28*(1-out**2),bank,landing:deploy,open:opening,pitch,compression,
-     fade:ground,alt,distance,speed,smoke:lin(p,touch,.896),spin:82*p+distance*.37}
+   const pos=landingShot(p,W/H,idleSeconds)
+   const {fade:ground,pitch,alt}=pos
    opacity(runway,ground)
-   if(ground>0){
-     // Match the photographed tree line to the receding edge of the runway.
-     const horizon=.5+aspect*((fy+2.42+alt)*Math.cos(el)-17*Math.sin(el))/(span+8.16)
-     runway.style.transformOrigin='50% 63.5%'
-     runway.style.transform='translate3d('+(-12-.16*distance)+'%,'+((horizon-.651)*100)+'%,0) scale(1.34,'+(portrait?1.57:1.51)+')'
-     runway.style.filter=speed>.01?'blur('+(speed*1.85)+'px)':'none'
-   }
+   if(ground>0)landscape(runway,pos,W/H)
    opacity(craft,draw?1:0)
-   if(draw)paint(pos)
+   if(draw){if(p>.602&&p<.686)cabin.reflect(p);paint(pos)}
    else{
-     const path=p>.862?'media/land.webp':'media/flight.webp'
+     const changed=p>.942?'land':p>.794?'wheels':'flight'
+     const path='media/'+changed+'.webp'
      if(aBackup.getAttribute('src')!==path)aBackup.src=path
-     aBackup.style.transform='translateY('+((portrait?2*track:0)-3*Math.sin(Math.PI*approach))+'%) rotate('+(-pitch)+'rad) scale('+(portrait?1.034:1)+')'
+     const aspect=W/H
+     aBackup.style.transform='translateY('+(-Math.min(4,alt*1.35))+'%) rotate('+(-pitch)+'rad) scale('+(portrait?1.034:1)+')'
      shadow.style.top=(50+(.207*aspect*590/1050)*100)+'%'
-     opacity(shadow,.62*ease(p,.833,.863))
+     opacity(shadow,.62*ease(p,.822,contact))
    }
    opacity(aBackup,draw?0:1)
  }
- shade.style.opacity=1-.28*ease(p,.106,.154)+.28*ease(p,.641,.75)
+ shade.style.opacity=1
  scenes.forEach((el,i)=>{
    const [a,b,c,d]=i===3?[.695,.74,.798,.853]:i===4?[.881,.937,1.07,1.1]:times[i]
    const show=ease(p,a+.01,b)*(1-ease(p,c-.005,d-.022))
@@ -216,22 +216,31 @@ function showcase(progress,force=false){
  studio=progress
  let p=reduced.matches?[.18,.51,.76,1][Math.min(3,Math.floor(progress*3.5))]:progress
  const reveal=ease(p,.038,.19),push=ease(p,.273,.492),tilt=ease(p,.556,.752),close=ease(p,.823,.991)
- const lift=ease(p,.35,.483)*(1-ease(p,.839,.935))
+ const lift=ease(p,.35,.483)*(1-ease(p,.811,.907))
+ const park=ease(p,.881,.976)
+ const board=ease(p,.954,.998)
  const size=portrait?29.6:Math.max(29,33.8*W/H)
  const span=mix(mix(size,portrait?Math.max(16,31*W/H):19.4,push),portrait?26.75:29.8,close)
  const bank=portrait?mix(mix(-.52,-1.18,push),-.12,close):mix(-.198*tilt,-.05,close)
  const focus=mix(mix(portrait?0:-4.22*reveal,1.22,push),0,close)
  const fy=mix(portrait?-1.13*push:0,1.1,close)
- const el=mix(1.564-.57*tilt,.15,close)
+ const el=mix(1.564-.57*tilt,.124,close)
+ const ramp=one('#apron')
+ opacity(ramp,park)
  if(craft.parentElement!==showroom)showroom.append(craft)
  opacity(craft,draw?1:0)
- if(draw)paint({el,bank,span,focus,fy,az:.19*close,lift})
+ const pose={el,bank,span:span-(portrait?1.16:5.4)*park,focus:focus-.73*park,fy:fy-.6*park,az:.31*close,lift,landing:park,compression:.096*park,open:board,spin:74*p,clock:27*p,fade:park,shadowOnly:true}
+ if(draw)paint(pose)
  else {
-   const path=p>.93?'media/flight.webp':lift>.22?'media/cut.webp':'media/top.webp'
+   const path=p>.96?'media/land.webp':p>.93?'media/flight.webp':lift>.22?'media/cut.webp':'media/top.webp'
    if(bBackup.getAttribute('src')!==path)bBackup.src=path
    bBackup.style.transform=lift>.22?'translateY('+(100*fy/span*Math.cos(el)*W/H)+'%) rotate('+(bank+.22)+'rad) scale('+(22/span*Math.max(1,W/H*590/1050))+')':portrait&&p<.92?'rotate(-36deg) scale(1.36)':'none'
  }
  opacity(bBackup,draw?0:1)
+ const step=one('#enter')
+ opacity(step,board);step.inert=board<.8
+ const [x,y]=draw?.entry||[74,50]
+ step.style.left=x+'%';step.style.top=y+'%'
  opacity(blade,1-reveal);opacity(spec,reveal*(1-ease(p,.255,.359)))
  opacity(cut,ease(p,.315,.441)*(1-ease(p,.82,.926)))
  let hot=ease(p,.463,.534)*(1-ease(p,.819,.877))
@@ -243,6 +252,7 @@ function showcase(progress,force=false){
  })
  views.forEach((v,i)=>v.setAttribute('aria-pressed',i===(p<.37||p>.91?0:p<.609?1:2)))
 }
+one('#enter').onclick=()=>{stop();one('figure button').click()}
 const album=one('#cabin'),track=one('.track'),albumButtons=all('.album-title button')
 const maxX=()=>Math.max(0,track.offsetWidth+track.offsetLeft*2-W)
 let albumP=0
@@ -263,6 +273,82 @@ function navigation(){
  const index=links.findLastIndex(l=>one(l.hash).offsetTop<y+H*.32)
  links.forEach((l,i)=>{if(i===index)l.setAttribute('aria-current','location');else l.removeAttribute('aria-current')})
 }
+// Final approach, from cloud level into the white footer. Keep a minimum
+// flight time even on a fast flick or when End jumps straight to the bottom.
+const ending=one('.closing'),pad=one('#final-air'),fallback=one('#final-air img'),clouds=one('.final-sky')
+let finalProgress=0,finalFrame=0,lastFinal=0,preview=0,lastTarget=-1,finalAge=0
+function finishShot(p){
+ const touchdown=ease(p,.575,.786)
+ const brake=ease(p,.5,1),gear=ease(p,.015,.385)
+ const height=pad.clientHeight
+ const free=innerHeight-one('footer').offsetHeight-header.offsetHeight
+ const fraction=portrait?.87:Math.min(.536,Math.max(.32,(free-12)*3.23/W))
+ const span=24.75/fraction
+ const spanNow=span*(1.09-.09*brake)
+ const parkedY=Math.max(W*fraction*.145+10,free*.5)
+ const coast= Math.min(H*.15,Math.max(0,H*.27-parkedY))
+ const reach=1-(1-p)**2.42
+ const float=ease(p,.89,1)*Math.sin(finalAge*.37)
+ const tilt=.062+.039*Math.sin(Math.PI*p)-.062*ease(p,.573,.81)-.039*Math.sin(Math.PI*p)*ease(p,.62,1)
+ const compress=.099*touchdown+.081*Math.sin(Math.PI*lin(p,.58,.706))
+ const dx=-(1-reach)*(.55+.51*fraction)
+ const lift=(1-touchdown)*.114*H
+ const room=Math.max(0,ending.getBoundingClientRect().bottom-header.offsetHeight-parkedY-W*fraction*.162-8)
+ const offset=height/2-parkedY-Math.min(room,lift+coast*(1-brake))
+ pad.style.transform='translate3d('+dx*100+'%,'+offset+'px,0)'
+ clouds.style.backgroundPosition='50% 50%,'+(50+9*p)+'% '+(55+44*p)+'%'
+ if(craft.parentElement!==pad)pad.append(craft)
+ opacity(craft,draw?1:0);opacity(fallback,draw?0:1)
+ if(draw){
+   const pos={span:spanNow,el:.046-.027*brake+.008*float,az:.309-.211*brake+.024*float,fy:.891,
+     landing:gear,noseGear:ease(p,.06,.413),pitch:tilt,compression:compress,
+     fade:touchdown*.41,shadowOnly:true,alt:(1-touchdown)*3,clock:8*p+finalAge,flap:.5*(1-brake),
+     spin:64*p+finalAge,tyreRun:Math.max(0,reach-.875)*83,noseRun:Math.max(0,reach-.97)*83}
+   if(p>=1)draw(pos,1)
+   else paint(pos)
+ }else{
+   fallback.style.transform='scale('+(fraction*1.12*Math.max(1,W/height*.562))+') rotate('+(-tilt)+'rad)'
+ }
+}
+function finalLoop(now){
+ finalFrame=0
+ if(document.hidden||scrollY+innerHeight<ending.offsetTop){finalProgress=0;lastTarget=-1;return}
+ const start=ending.offsetTop-H*.11
+ const end=document.documentElement.scrollHeight-innerHeight
+ const target=reduced.matches?1:lin(scrollY,start,end-1)
+ if(target===0&&finalProgress===0&&lastTarget===0)return
+ const dt=Math.min(.105,Math.max(.008,(now-lastFinal)/1000))
+ const diff=target-finalProgress
+ if(target===1&&finalProgress===1&&dt<.041){finalFrame=requestAnimationFrame(finalLoop);return}
+ lastTarget=target;lastFinal=now
+ const step=Math.sign(diff)*Math.min(Math.abs(diff)*(1-Math.exp(-dt*9)),dt*(diff<0?.78:.42))
+ finalProgress=reduced.matches||Math.abs(diff)<.001?target:finalProgress+step
+ if(finalProgress===1&&!reduced.matches)finalAge+=dt
+ else finalAge=0
+ clearTimeout(restFrame)
+ finishShot(finalProgress)
+ if(!reduced.matches&&(target!==finalProgress||target===1&&!lowPower))finalFrame=requestAnimationFrame(finalLoop)
+}
+function finale(){
+ if(scrollY+innerHeight<ending.offsetTop){finalProgress=0;lastTarget=-1;return}
+ if(!finalFrame)finalFrame=requestAnimationFrame(finalLoop)
+}
+function endReplay(){
+ stop();cancelAnimationFrame(preview);finalProgress=0;lastTarget=-1
+ let start=0
+ const tick=now=>{
+   if(!start)start=now
+   const t=lin(now-start,0,4250)
+   scrollTo({top:mix(ending.offsetTop-70,document.documentElement.scrollHeight-innerHeight,t*t*(3-2*t)),behavior:'instant'})
+   finale()
+   preview=t<1?requestAnimationFrame(tick):0
+ }
+ preview=requestAnimationFrame(tick)
+}
+one('#watch').onclick=()=>runTour(0)
+one('#flypast').onclick=endReplay
+for(const e of ['wheel','touchstart','keydown','pointerdown'])addEventListener(e,()=>{cancelAnimationFrame(preview);preview=0},{passive:true})
+document.addEventListener('visibilitychange',finale)
 function triggers(){
  measure();setup()
  for(const [trigger,fn] of [[story,openingScene],[hangar,showcase],[album,slide]]){
@@ -278,12 +364,12 @@ function triggers(){
  function sync(){
   queued=false
   const y=scrollY
-  navigation()
+  navigation();wake();finale()
   if(y<story.offsetHeight&&craft.parentElement!==space)openingScene(sat(y/(story.offsetHeight-H)),true)
   if(y+H>=hangar.offsetTop-10&&y<hangar.offsetTop+hangar.offsetHeight&&craft.parentElement!==showroom)showcase(sat((y-hangar.offsetTop)/(hangar.offsetHeight-H)),true)
  }
  function resize(){
-    measure();navigation()
+    measure();navigation();finale()
     if(scrollY<story.offsetHeight)openingScene(sat(scrollY/(story.offsetHeight-H)),true)
     else if(scrollY+H>=hangar.offsetTop-10&&scrollY<hangar.offsetTop+hangar.offsetHeight)showcase(sat((scrollY-hangar.offsetTop)/(hangar.offsetHeight-H)),true)
     slide(sat((scrollY-album.offsetTop)/(album.offsetHeight-H)))
@@ -295,6 +381,11 @@ function triggers(){
  const loaded=()=>{
     ScrollTrigger.refresh()
     if(location.hash==='#arrival')landingReplay()
+    else if(location.hash==='#tour'&&!reduced.matches)runTour(0)
+    else if(location.hash==='#finale'){
+      if(reduced.matches)scrollTo(0,document.documentElement.scrollHeight)
+      else endReplay()
+    }
  }
  if(document.readyState==='complete')requestAnimationFrame(loaded)
  else addEventListener('load',loaded,{once:true})
@@ -302,8 +393,6 @@ function triggers(){
  requestAnimationFrame(()=>{if(draw&&scrollY===0){opacity(space,0);draw({span:30})}})
  if(!reduced.matches){
    gsap.fromTo('.intro img',{xPercent:-9},{xPercent:9,ease:'none',scrollTrigger:{trigger:'.intro',start:'top 90%',end:'bottom 20%',scrub:true}})
-   gsap.fromTo('.last-jet',{xPercent:-70,yPercent:-50},{xPercent:0,yPercent:0,ease:'none',scrollTrigger:{trigger:'.closing',start:'top bottom',end:'bottom 70%',scrub:true}})
-   gsap.fromTo('.closing',{backgroundPosition:'50% 30%'},{backgroundPosition:'50% 85%',ease:'none',scrollTrigger:{trigger:'.closing',start:'top bottom',end:'bottom 40%',scrub:true}})
  }
 }
 triggers()

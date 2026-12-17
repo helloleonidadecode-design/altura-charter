@@ -23,18 +23,16 @@ export function buildJet(canvas) {
  const skyLight=new T.HemisphereLight(0xfff8ed,0xa7b4cf,.87);scene.add(skyLight)
  const sun=new T.DirectionalLight(0xfff0dc,2.19);sun.position.set(5,13,7);scene.add(sun)
  const rim=new T.DirectionalLight(0xc6e3ff,1.37);rim.position.set(2,2,-6);scene.add(rim)
- const rotors=[],legs=[]
+ const rotors=[],legs=[],flaps=[],spoilers=[]
  const mat=(color,metalness=.25,roughness=.29)=>new T.MeshStandardMaterial({color,metalness,roughness,side:T.DoubleSide})
  const white=mat(0xfffcf5,.235,.245),steel=mat(0xcad3db,.79,.155),black=mat(0x09101c,.4,.44),red=mat(0xde001f,.32,.215),ruby=mat(0x880314),chrome=mat(0xf5f4ef,.95,.135),seal=mat(0x4c535c),glass=mat(0x071524,.68,.11),wood=mat(0x774225,.12,.24),gold=mat(0xf2c17a,.83,.22),leather=mat(0xe9cfab,.02,.74),ivory=mat(0xffebce,.05,.62),carpet=mat(0x142337,.06,.92),rubber=mat(0x14151b,.03,.81)
  // Glazing reflects the sky band and cloud line as a function of view
  // direction. Keep a dark tint through the top of the curved windows.
- const suite=document.querySelector('.interiors img:nth-child(3)')
- const cabinMap=suite?new T.Texture(suite):new T.DataTexture(new Uint8Array([18,29,43,255]),1,1)
- cabinMap.colorSpace=T.SRGBColorSpace
- if(!suite||suite.naturalWidth)cabinMap.needsUpdate=true
- else suite.addEventListener('load',()=>{cabinMap.needsUpdate=true},{once:true})
+ const cabinMap=new T.DataTexture(new Uint8Array([18,29,43,255]),1,1)
+ cabinMap.needsUpdate=true
+ const glassView={value:cabinMap}
  glass.onBeforeCompile=shader=>{
-   shader.uniforms.cabinMap={value:cabinMap}
+   shader.uniforms.cabinMap=glassView
    shader.vertexShader='varying vec3 pane;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\npane=position;')
    shader.fragmentShader='uniform sampler2D cabinMap; varying vec3 pane;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
      float cockpit=step(7.8,pane.x);
@@ -45,7 +43,7 @@ export function buildJet(canvas) {
      outgoingLight=outgoingLight*.36+(tint+vec3(.08,.109,.12)*band)*(1.-cockpit*.38);
      // Reveal the bedroom through the curved port on the reverse dolly.
      float nearPane=(1.-smoothstep(1.1,8.5,length(cameraPosition-pane)))*(1.-cockpit);
-     vec2 uv=vec2(.403-(pane.x-.08)*.93,.5+(pane.y-.155)*1.86);
+     vec2 uv=vec2(.50-(pane.x-.50)*1.85,.5+(pane.y-.155)*1.89);
      vec3 inside=texture2D(cabinMap,clamp(uv,0.,1.)).rgb;
      outgoingLight=mix(outgoingLight,inside*.53+outgoingLight*.63,nearPane);
      #include <opaque_fragment>
@@ -111,8 +109,8 @@ export function buildJet(canvas) {
      const a=2*pi*u,c=cos(a),s=sin(a)
      return side(x+v*w*Math.sign(c)*Math.abs(c)**r,y+v*h*Math.sign(s)*Math.abs(s)**r,k,pad+.005*(1-v*v))
    })
-   for(let i=0;i<10;i++){
-     const x=5.21-i*1.026
+   for(let i=0;i<9;i++){
+     const x=5.12-i*1.155
      panel(top,seam,x,.155,.293,.31,.009)
      panel(top,chrome,x,.155,.279,.299,.016)
      panel(top,black,x,.155,.254,.265,.025)
@@ -120,9 +118,9 @@ export function buildJet(canvas) {
    }
    // The entry seal stays visible throughout cruise.
    if(k>0){
-     panel(top,seam,6.98,.032,.57,.876,.012,.29)
-     panel(top,white,6.98,.032,.55,.853,.025,.29)
-     panel(top,steel,7.322,.078,.031,.123,.035)
+     panel(top,seam,6.98,.032,.57,.876,.031,.29)
+     panel(top,white,6.98,.032,.55,.853,.037,.29)
+     panel(top,steel,7.322,.078,.031,.123,.048)
    }
    // Wrap the six windshield panes around the tapered forebody. Angles
    // vary with height to rake the aft edge and leave structural pillars.
@@ -158,6 +156,17 @@ export function buildJet(canvas) {
    wing([[2,-.57,.68,5.35,.34],[1.45,-.535,1.6,4.65,.265],[-.9,-.425,5.14,3.29,.185],[-4.5,-.172,10.8,1.02,.066],[-4.9,-.092,11.32,.79,.052,.22],[-5.1,.03,11.54,.74,.045,.8]],white)
    wing([[-5.1,.03,11.54,.74,.045,.8],[-5.25,.21,11.63,.69,.04,1.22],[-5.92,1.14,11.88,.285,.021,1.45],[-5.98,1.18,11.89,.2,.003,1.49]],red)
    wing([[-9.4,4.2,0,2.8,.15],[-11.94,4.33,4.34,.65,.045],[-12.07,4.33,4.41,.48,.005]],white)
+   // Hinged, slotted flaps and speed brakes follow the swept wing.
+   const flap=group(craft),brake=group(craft)
+   flap.position.set(-2.81,-.52,k*1.65)
+   brake.position.set(-1.77,-.31,k*1.71)
+   flaps.push(flap);spoilers.push(brake)
+   for(const [obj,length,depth,sweep] of [[flap,5,.78,-1.75],[brake,4,.88,-1.8]]){
+     sheet(obj,white,4,16,(u,v)=>[sweep*u-depth*(.92+cos(2*pi*v))*(.5-.24*u),.19*u+.039*sin(2*pi*v),length*k*u])
+     for(let t of [0,.34,.68,.996]){
+       rod(obj,seal,[sweep*t,.19*t, k*t*length],[sweep*t-depth*(1-.5*t),.19*t+.028,k*t*length],.009)
+     }
+   }
    // Pylon, exhaust cone, annular nacelle and acoustic inlet liner.
    box(frame,white,-6.69,.44,1.47*k,2.34,.36,1.29,.169)
    const z=2.19*k,y=.547
@@ -212,6 +221,9 @@ export function buildJet(canvas) {
        rod(tyres,seal,[0,0,d-w-.008],[0,0,d+w+.008],r*.43,r*.43,34)
        rod(tyres,steel,[0,0,d-w-.021],[0,0,d+w+.021],r*.249,r*.249,26)
        for(let j=0;j<8;j++)oval(tyres,chrome,.35*r*cos(j*pi/4),.35*r*sin(j*pi/4),d+(w+.01)*k,.018,.018,.015)
+       rod(tyres,black,[0,0,d+(w+.022)*k],[0,0,d+(w+.026)*k],.051,.051)
+       rod(tyres,steel,[0,0,d+(w+.027)*k],[0,0,d+(w+.031)*k],.032,.032)
+       box(tyres,ivory,.82*r,0,d+.981*w*k,.056,.021,.006)
      }
    }
  }
@@ -306,8 +318,18 @@ export function buildJet(canvas) {
    box(part,chrome,0,.039+y,.222+z,1,.023,.018)
  }
  box(lower,black,0,-.827,.973,1.041,.082,.112)
+ // The outer skin hinges down with the stair, then folds under it.
+ const skin=group(stairs)
+ box(skin,white,0,-.555,.65,1.11,.13,1.62,.06).rotation.x=.62
+ box(lower,white,0,-.54,.407,1.06,.11,1.23,.049).rotation.x=.67
+ box(door,ivory,6.983,.619,1.218,.571,.019,.028)
+ const glow=new T.MeshBasicMaterial({color:0xfff7c7})
+ for(let i=0;i<8;i++){
+   const part=i<=4?stairs:lower
+   for(const s of [-1,1])box(part,glow,s*.458,.048-.201*i+(i<=4?0:.875),.22+i*.262-(i<=4?0:1.202),.048,.018,.021)
+ }
  // Batch static meshes per material to limit draw calls on phones.
- for(const o of [inside,frame,top,door,stairs,rails,lower,...rotors,...legs.flatMap(leg=>[leg.pivot,leg.axle,leg.tyres])]){
+ for(const o of [inside,frame,top,door,stairs,rails,lower,skin,...flaps,...spoilers,...rotors,...legs.flatMap(leg=>[leg.pivot,leg.axle,leg.tyres])]){
    const batches=new Map()
    for(const obj of [...o.children]){
      if(!obj.isMesh)continue
@@ -323,9 +345,21 @@ export function buildJet(canvas) {
      part.receiveShadow=o!==inside&&o!==rails&&o!==top&&m!==glass&&m!==shell
    }
  }
+ // Position lights and warm landing lamps with a small optical halo.
+ const bulb=document.createElement('canvas');bulb.width=bulb.height=64
+ const ctx=bulb.getContext('2d'),halo=ctx.createRadialGradient(32,32,0,32,32,32)
+ for(const [s,c] of [[0,'#fff'],[.09,'#fffb'],[.27,'#ffffff55'],[1,'#ffffff00']])halo.addColorStop(s,c)
+ ctx.fillStyle=halo;ctx.fillRect(0,0,64,64)
+ const lightmap=new T.CanvasTexture(bulb)
+ function lamp(x,y,z,size,color){
+   const sprite=new T.Sprite(new T.SpriteMaterial({map:lightmap,color,transparent:true,depthWrite:false,blending:T.AdditiveBlending}))
+   sprite.position.set(x,y,z);sprite.scale.setScalar(size);craft.add(sprite);return sprite
+ }
+ const lamps=[lamp(1.45,-.51,1.79,1.46,0xffdf9f),lamp(1.45,-.51,-1.79,1.46,0xffdf9f)]
+ const beacon=lamp(-5.924,1.15,11.9,1.24,0xff3923)
  const field=airfield(scene,renderer,sun)
  let w,h
- function render({az=0,el=0,bank=0,span=32,focus=0,fy=0,fz=0,lift=0,landing=0,open=0,pitch=0,compression=0,fade=0,distance=0,speed=0,alt=0,smoke=0,spin=0,shadowOnly=false},quality=1){
+ function render({az=0,el=0,bank=0,span=32,focus=0,fy=0,fz=0,lift=0,landing=0,open=0,pitch=0,compression=0,fade=0,distance=0,speed=0,alt=0,smoke=0,spin=0,shadowOnly=false,noseGear=landing,flap=0,spoilers:brake=0,clock=0,light=0,tyreRun=0,noseRun=0},quality=1){
    w=canvas.clientWidth;h=canvas.clientHeight;if(!w||!h)return
    const ratio=quality*Math.min(1.75,devicePixelRatio,Math.sqrt(1880000/(w*h)))
    const width=Math.round(w*ratio),height=Math.round(h*ratio)
@@ -342,24 +376,38 @@ export function buildJet(canvas) {
    craft.rotation.set(0,0,pitch)
    craft.position.set(axis-axis*cos(pitch)+level*sin(pitch),-compression+level-level*cos(pitch)-axis*sin(pitch),0)
    for(const {pivot,axle,main,k,r,len,tyres} of legs){
-     pivot.visible=landing>.001
-     const swing=(1-landing)*pi*.5
+     const amount=main?landing:noseGear
+     pivot.visible=amount>.001
+     const swing=(1-amount)*pi*.5
      pivot.rotation.x=main?k*swing:0
      pivot.rotation.z=main?0:-swing
-     axle.position.y=-len+compression
-     tyres.rotation.z=-distance/r
+     const stroke=main?compression:compression+Math.max(0,-10.75*Math.tan(pitch))
+     axle.position.y=-len+stroke
+     tyres.rotation.z=-(main?tyreRun:noseRun)/r
    }
    for(const fan of rotors)fan.rotation.x=spin
+   for(const surface of flaps)surface.rotation.z=.107*flap
+   for(const surface of spoilers)surface.rotation.z=-.128*brake
+   for(const lamp of lamps)lamp.material.opacity=light*.94
+   const phase=clock%1.46
+   beacon.material.opacity=.16+.83*(Math.exp(-((phase-.25)**2)/.0019)+Math.exp(-((phase-.44)**2)/.0019))
    top.visible=lift<.996;inside.visible=lift>.002;top.scale.y=Math.max(.005,1-lift);top.position.y=-.31*lift
    door.visible=stairs.visible=open>.001
    stairs.rotation.x=-2.212*(1-open)
+   stairs.scale.y=1-compression/1.743
+   skin.scale.y=.94+.06*open
    const extension=sat((open-.24)/.76)
    lower.rotation.x=2.97*(1-extension*extension*(3-2*extension))
-   rails.visible=open>.51
-   rails.rotation.x=-.868*(1-sat((open-.51)/.49))
+   rails.visible=open>.24
+   const rail=sat((open-.24)/.76)
+   rails.scale.y=.01+.99*rail
+   rails.rotation.x=.59*(1-rail)
    field({shadowOnly,landing,lift,compression,fade,distance,speed,alt,pitch,smoke,open})
    renderer.render(scene,camera)
+   const handle=V(6.98,.03,1.38).applyMatrix4(craft.matrixWorld).project(camera)
+   render.entry=[50*(1+handle.x),50*(1-handle.y)]
  }
+ render.glassView=glassView
  render.renderer=renderer
  return render
 }
