@@ -9,7 +9,19 @@ export function roomCamera(renderer,images){
    const room=new T.Scene()
    const texture=new T.Texture(img)
    texture.colorSpace=T.SRGBColorSpace;texture.needsUpdate=true
-   const mat=new T.MeshBasicMaterial({map:texture,side:T.DoubleSide})
+   const mat=new T.MeshBasicMaterial({map:texture,side:T.FrontSide,transparent:true,depthWrite:false})
+   // Feather each doorway from the aisle outward while both cameras
+   // continue moving. The incoming view reaches full opacity before handoff.
+   const dissolve={value:1}
+   mat.onBeforeCompile=s=>{
+     s.uniforms.progress=dissolve
+     s.vertexShader='varying vec2 coord;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\ncoord=gl_Position.xy/gl_Position.w;')
+     s.fragmentShader='uniform float progress;varying vec2 coord;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+       float d=length(coord*vec2(.92,.36));
+       diffuseColor.a*=smoothstep(d-.34,d+.34,progress*1.75-.35);
+       #include <opaque_fragment>
+     `)
+   }
    const aspect=img.naturalWidth/img.naturalHeight
    const nx=132,ny=80
    const geo=new T.PlaneGeometry(2,1,nx,ny)
@@ -30,21 +42,33 @@ export function roomCamera(renderer,images){
      v.setXYZ(j,x*depth,y*depth,-depth)
    }
    room.add(new T.Mesh(geo,mat))
-   return cache[i]=room
+   return cache[i]={room,dissolve,aspect}
  }
- return (i,f,w,h)=>{
-   const room=cache[i]||interior(i);if(!room)return false
-   const width=Math.round(w*Math.min(devicePixelRatio,1.75,Math.sqrt(1880000/(w*h))))
-   if(renderer.domElement.width!==width||Math.abs(renderer.domElement.height-width*h/w)>1)renderer.setSize(width,Math.round(width*h/w),false)
+ return (layers,w,h)=>{
+   const ready=layers.map(([i])=>cache[i]||interior(i))
+   if(ready.some(item=>!item))return false
+   const ratio=Math.min(devicePixelRatio,1.75,Math.sqrt(1880000/(w*h)))
+   const width=Math.round(w*ratio),height=Math.round(h*ratio)
+   if(renderer.domElement.width!==width||renderer.domElement.height!==height)renderer.setSize(width,height,false)
    camera.aspect=w/h
-   const zoom=i===2?1+.75*f:1+.3*f
-   camera.fov=2*Math.atan(Math.min(.494,.98/camera.aspect)/zoom)*180/Math.PI
-   camera.position.set(i===2?.39*f:f*.018,.012*f,-f*(i===0?1.26:i===1?1.21:.654))
    camera.rotation.order='YXZ'
-   camera.rotation.y=i===2?-.37*f:.015*f
-   camera.rotation.x=.018*f
-   camera.updateProjectionMatrix()
-   renderer.render(room,camera)
+   renderer.autoClear=false
+   renderer.clear()
+   for(let n=0;n<layers.length;n++){
+     const [i,f,alpha]=layers[n],{room,dissolve,aspect}=ready[n]
+     const u=f*(.32+.68*f),towardWindow=i===2
+     const zoom=towardWindow?1+.54*u+2.86*u*u:1+.92*u
+     camera.fov=2*Math.atan(.498*Math.min(1,aspect/camera.aspect)/zoom)*180/Math.PI
+     camera.position.set(towardWindow?.43*u:0,towardWindow?.08*u:.091*u,-u*[1.24,1.28,.71][i])
+     const pan=Math.min(1,Math.max(0,(f-.39)/.45))
+     const turn=u+.305*Math.sin(Math.PI*u)*pan*pan*(3-2*pan)
+     camera.rotation.y=towardWindow?-.434*turn:0
+     camera.rotation.x=(towardWindow?.153:.017)*u
+     camera.updateProjectionMatrix()
+     dissolve.value=n===0?1:alpha
+     renderer.render(room,camera)
+   }
+   renderer.autoClear=true
    return true
  }
 }

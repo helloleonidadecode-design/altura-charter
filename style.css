@@ -469,3 +469,9 @@ h1 span:last-child{bottom:18%}
 #play,.story-controls.start #play{display:none}
 .timeline{margin-left:auto}
 }
+.scenes>div:last-child small{display:inline-block;vertical-align:middle}
+#replay{pointer-events:auto;display:inline-flex;align-items:center;gap:6px;color:white;margin-left:1.6em;font:500 12px var(--sans,Inter,sans-serif);vertical-align:middle;padding:8px 0;text-shadow:0 1px 5px #182130;transition:opacity .22s}
+#replay:disabled{opacity:0;pointer-events:none}
+#replay svg{transition:transform .4s}
+#replay:hover svg{transform:rotate(-60deg)}
+@media(prefers-reduced-motion:reduce){#replay{display:none}}

@@ -10,9 +10,9 @@
 <link rel="preload" as="font" href="media/sans.woff2" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="media/sky.webp">
 <link rel="preload" as="image" href="media/jet.webp">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 <script defer src="app.js"></script>
-<script defer src="flight.js"></script>
+<script defer src="flight.js?v=4"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -69,7 +69,7 @@
 <div><small>02 &nbsp; / &nbsp; The lounge</small><h2>Fourteen seats.<br>Only your guests.</h2></div>
 <div><small>03 &nbsp; / &nbsp; Private suite</small><h2>Wake up in<br>another time zone.</h2></div>
 <div><small>04 &nbsp; / &nbsp; Cruising altitude</small><h2>13,200 km<br>without a stop.</h2></div>
-<div><small>05 &nbsp; / &nbsp; Arrival</small><h2>From the cabin<br>to your car.</h2></div>
+<div><small>05 &nbsp; / &nbsp; Arrival</small><button id="replay" type="button" aria-label="Replay landing"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M3 8a7.3 7.3 0 1 1 1.3 6M3 2v6h6"/></svg>Replay landing</button><h2>From the cabin<br>to your car.</h2></div>
 </div>
 <div class="story-controls">
 <button id="play" aria-label="Play flight tour"><span></span><b>Play tour</b></button>
