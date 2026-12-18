@@ -17,9 +17,12 @@ function advance(p){
 export function landingShot(p,aspect,seconds=0){
  const mobile=aspect<.834
  const out=ease(p,.611,.752), approach=ease(p,.757,.861)
- const lower=ease(p,.747,.806),noseGear=ease(p,.762,.817)
- const flare=ease(p,.811,contact+.004)
- const ground=ease(p,.786,.837)
+ // Establish the runway before leaving the clean cruise configuration.
+ // Lock both sets of wheels before the flare, also when scrubbing back.
+ const final=.791
+ const ground=ease(p,.76,final)
+ const lower=ease(p,final,.821),noseGear=ease(p,final+.004,.824)
+ const flare=ease(p,.827,contact+.004)
  const left=range(contact-p,0,contact-.766)
  const alt=left*(.94+5.9*left+1.65*left*left)
  const speed=1-ease(p,contact,stopped)
@@ -34,7 +37,7 @@ export function landingShot(p,aspect,seconds=0){
  const pitch=.017*ease(p,.73,.79)+.065*flare-.082*settle-noseLoad/10.75
  const opening=ease(p,.944,.998)
  const roll=range(p,contact,stopped)
- const pan=ease(p,.796,.882)
+ const pan=ease(p,.771,.882)
  const stop=ease(p,.86,.977)
  const rock=.004*Math.sin(elapsed*9)*Math.exp(-4.8*elapsed)
  const idle=ease(p,.953,1)
@@ -43,12 +46,12 @@ export function landingShot(p,aspect,seconds=0){
  const widen=mobile?0:Math.max(0,aspect-1.83)*12.6
  // Start alongside the turbine. The camera overtakes the aircraft on
  // short final, then trucks gently back along the fuselage as it stops.
- const cruise=(mobile?25.7:22.45)+widen
- const wide=cruise+(mobile?.68:2.65)*pan+(mobile?.52:.85)*stop-(mobile?.32:.82)*breathe
+ const cruise=(mobile?27.35:26.6)+widen
+ const wide=cruise+(mobile?-.97:-1.5)*pan+(mobile?.52:.85)*stop-(mobile?.32:.82)*breathe
  const span=wide*Math.exp(Math.log((mobile?.145:.318)/wide)*(1-out))
  const az=.067+.208*ease(p,.663,.751)+.285*pan-.088*stop+.024*slide
  const el=.012+.085*ease(p,.645,.754)-.071*approach+.025*stop+(mobile?.104:0)*approach+.009*breathe
- const focus=mix(.50,mobile?-.13:-.98,out**2.28)+(mobile?.7:2.01)*pan-(mobile?.41:.43)*stop+.16*slide
+ const focus=mix(.50,mobile?-.13:.145,out**2.28)+(mobile?.7:.885)*pan-(mobile?.41:.43)*stop+.16*slide
  const fy=mix(.155,mobile?-.18:.02,out**2.68)+.26*approach-.28*Math.sin(approach*SC)-.112*stop
       -.052*Math.sin(elapsed*10.4)*Math.exp(-3.8*elapsed)+(mobile?1.14:0)*approach+.08*breathe
  const bank=.042*Math.sin(out*SC)-.012*Math.sin(SC*pan)+rock
@@ -58,7 +61,7 @@ export function landingShot(p,aspect,seconds=0){
    spoilers:ease(p,.86,.874)*(1-ease(p,.917,.946)),
    fade:ground,alt,distance,speed,smoke:range(p,contact,.893),spin,
    tyreRun:Math.max(0,distance-advance(contact)),noseRun:Math.max(0,distance-advance(noseDown)),
-   light:1-ease(p,.9,.94),clock:p*27+seconds*idle}
+   light:ground*(1-ease(p,.9,.94)),clock:p*27+seconds*idle}
 }
 
 // Match the far end of the WebGL surface to the same band of trees in

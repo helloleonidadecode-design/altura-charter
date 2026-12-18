@@ -4,9 +4,9 @@ A private charter concept built with Three.js and GSAP ScrollTrigger. The aircra
 
 [Open the GitHub Pages demo](https://helloleonidadecode-design.github.io/altura-charter/)
 
-[Step inside the 3D cabin](https://helloleonidadecode-design.github.io/altura-charter/?v=6#interior), [play the tour](https://helloleonidadecode-design.github.io/altura-charter/?v=6#tour) or [watch the finale](https://helloleonidadecode-design.github.io/altura-charter/?v=6#finale). On the globe, drag to rotate, select a route to recenter, or use the arrow keys and Enter.
+[View the flight deck](https://helloleonidadecode-design.github.io/altura-charter/?v=7#cockpit), [step inside the 3D cabin](https://helloleonidadecode-design.github.io/altura-charter/?v=7#interior), [play the tour](https://helloleonidadecode-design.github.io/altura-charter/?v=7#tour) or [watch the finale](https://helloleonidadecode-design.github.io/altura-charter/?v=7#finale). On the globe, drag to rotate, select a route to recenter, or use the arrow keys and Enter.
 
-[Replay the landing](https://helloleonidadecode-design.github.io/altura-charter/#arrival) to jump directly to the approach. The last chapter button starts the same short sequence.
+[Replay the landing](https://helloleonidadecode-design.github.io/altura-charter/?v=7#arrival) to jump directly to the approach. The last chapter button starts the same short sequence.
 
 ## Development
 

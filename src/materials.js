@@ -16,7 +16,7 @@ function noise(){
  return tex
 }
 export async function loadLighting(){
- const response=await fetch('media/cabins.bin')
+ const response=await fetch('media/cabins.bin?v=7')
  if(!response.ok)throw Error('Cabin lighting '+response.status)
  const stream=response.body.pipeThrough(new DecompressionStream('gzip'))
  const data=new Uint8Array(await new Response(stream).arrayBuffer())
@@ -167,7 +167,7 @@ export function finish(height,light,sky){
        base=mix(base,vec3(.968,.923,.846),.59+m*.16)-.119*exp(-52.*abs(m-.054));
        gloss=.093;rough=.254;
      }else{
-       vec2 panel=vec2((x-.175)/.131,(mod(d-.512+.1525,.305)-.1525)/.14);
+       vec2 panel=vec2((x-.118)/.093,(mod(d-.512+.1525,.305)-.1525)/.134);
        vec3 screen=vec3(.035,.082,.109);
        float line=step(.89,fract(panel.y*9.))*(1.-step(.39,abs(panel.x)));
        vec2 cell=fract((panel+.5)*vec2(17.,9.));
