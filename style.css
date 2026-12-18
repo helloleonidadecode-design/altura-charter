@@ -169,7 +169,7 @@ header .cta{min-height:42px;font-size:14px;padding:0 18px;gap:19px}
 .atmosphere{background:#073a86;overflow:hidden}
 .sky{height:142%;width:max(107%,175svh);position:absolute;left:50%;bottom:-.5%;translate:-50% 0;animation:drift 25s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translateX(1.4%) scale(1.044)}}
-.approach{inset:42% auto auto 50%;width:min(90vw,158svh);aspect-ratio:1672/941;translate:-50% -45.5%;transform-origin:50% 45.5%;animation:bob 6s ease-in-out alternate infinite}
+.approach{inset:50% auto auto 50%;width:min(83vw,129svh);--level:31.5svh;--cruise:42svh;transform:translateY(calc(var(--level) - 50svh));aspect-ratio:1672/941;translate:-50% -45.5%;transform-origin:50% 45.5%;animation:bob 6s ease-in-out alternate infinite}
 @keyframes bob{0%{margin-top:-.5vh;rotate:-.45deg}100%{margin-top:.65vh;rotate:.45deg}}
 .jet{width:100%;height:100%}
 .approach i{position:absolute;width:.7%;aspect-ratio:1;top:48.2%;left:6%;border-radius:50%;background:white;box-shadow:0 0 8px 2px white;animation:beacon 3s infinite}
@@ -178,11 +178,11 @@ header .cta{min-height:42px;font-size:14px;padding:0 18px;gap:19px}
 .glint{position:absolute;left:11.5%;top:57.5%;width:8%;height:.35%;background:linear-gradient(90deg,transparent,#fff,transparent);filter:drop-shadow(0 0 4px #ffb343);animation:glint 8s infinite}
 @keyframes glint{0%,55%,100%{opacity:0}27%{opacity:1}55%{transform:translate(270%,500%)}}
 .shade{background:linear-gradient(180deg,rgba(6,26,56,.33),transparent 23%,transparent 49%,rgba(6,16,38,.49) 89%,#04152d88)}
-h1{color:white;text-transform:uppercase;font-size:min(13.6vw,22svh);line-height:.82;letter-spacing:-.069em;font-weight:720}
-h1 span,.opening p{position:absolute;left:calc(var(--gutter) - .038em);animation:rise .95s both cubic-bezier(.18,.7,.2,1)}
-h1 span:first-child{bottom:23%}
-h1 span:last-child{left:auto;right:calc(var(--gutter) + .02em);bottom:13.7%;animation-delay:.14s}
-.opening p{bottom:13.8%;font-size:clamp(16px,min(1.52vw,2.95svh),28px);font-weight:460;letter-spacing:-.04em;line-height:1.22;animation-delay:.25s;text-shadow:0 1px 14px #06153550}
+.haze{position:absolute;inset:0;background:linear-gradient(180deg,#031c4245,transparent 24%,#0a2b5422 33%,#061f46a1 58%,#071f4194 72%,#081c3a85)}
+h1,.opening p{position:absolute;left:50%;text-align:center;color:white}
+h1{top:51.5%;translate:-50% -50%;width:max-content;font-size:min(16vw,29svh);line-height:.9;letter-spacing:-.064em;font-weight:720;text-transform:uppercase;white-space:nowrap;padding-right:.064em;word-spacing:.024em}
+h1 span{display:inline-block}
+.opening p{width:94%;top:calc(52% + min(7.2vw,13.05svh) + 3.7svh);translate:-50% 0;font-size:clamp(16px,min(1.63vw,3svh),28px);font-weight:460;letter-spacing:-.034em;line-height:1.32;text-wrap:balance;text-shadow:0 1px 14px #06153570;animation:rise .85s .15s both cubic-bezier(.18,.7,.2,1)}
 @keyframes rise{from{transform:translateY(42px);opacity:0}}
 #scroll,.story-controls{position:absolute;bottom:max(3svh,18px);height:38px;align-items:center;display:flex;z-index:4;gap:12px;pointer-events:auto}
 #scroll{font-size:13px;font-weight:500;left:50%;transform:translateX(-50%);white-space:nowrap}
@@ -344,11 +344,11 @@ header.open nav{display:grid;gap:2px;font-size:21px}
 }
 @media(max-aspect-ratio:5/6){
 .sky{height:157%;width:190svh}
-.approach{top:38%;width:136vw}
-h1{font-size:20.7vw}
-h1 span:first-child{bottom:39%}
-h1 span:last-child{bottom:29.2%}
-.opening p{bottom:17%;font-size:clamp(16px,4.2vw,24px)}
+.approach{width:min(109vw,69svh);--level:calc(44svh - min(21vw,13svh));--cruise:38svh}
+h1{font-size:min(23.7vw,14.5svh);line-height:.86}
+h1 span{display:block;width:max-content;margin-inline:auto}
+.opening p span{display:block}
+.opening p{top:calc(52% + min(20.4vw,12.5svh) + 3.5svh);font-size:clamp(16px,4.2vw,22px)}
 #scroll{left:var(--gutter);transform:none}
 .story-controls{bottom:3svh}
 .story-controls.start #play{display:flex}
@@ -441,10 +441,9 @@ header .cta{padding-inline:10px}
 }
 @media(max-height:560px) and (orientation:landscape){
 header,header.solid,header.open{height:51px}
-h1{font-size:18vh}
-h1 span:first-child{bottom:30%}
-h1 span:last-child{bottom:18%}
-.opening p{font-size:3vh;bottom:18%}
+.approach{width:min(80vw,115svh);--level:32svh}
+h1{font-size:min(16vw,25svh)}
+.opening p{font-size:max(13px,3.4svh)}
 #scroll,.story-controls{bottom:4px}
 .scenes>div{bottom:17%}
 .cut-copy,.spec-copy{top:17%}

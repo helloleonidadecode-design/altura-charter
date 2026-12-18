@@ -1,6 +1,7 @@
 import {gsap} from 'gsap'
 import {ScrollTrigger} from 'gsap/ScrollTrigger'
 import {buildJet} from './aircraft'
+import {vaporTitle} from './vapor'
 import {roomCamera} from './rooms'
 import {landingShot,landscape,contact} from './motion'
 gsap.registerPlugin(ScrollTrigger)
@@ -14,20 +15,26 @@ const stage=one('.stage'),story=one('.story'),craft=one('#craft'),space=one('#ai
 const plane=one('.approach'),sky=one('.atmosphere'),shade=one('.shade'),opening=one('.opening')
 const controls=one('.story-controls'),scenes=all('.scenes>div'),rooms=all('.interiors img'),runway=one('#runway'),shadow=one('.shadow')
 const aBackup=one('#airspace img'),bBackup=one('#showroom img'),inspect=one('.inspect'),pins=one('#pins'),blade=one('#a-title')
-let draw,cabin
+const headline=one('h1'),haze=one('.haze')
+let draw,cabin,vapor,initialSpan=plane.offsetWidth
 const reduced=matchMedia('(prefers-reduced-motion:reduce)')
 let W=innerWidth,H=stage.offsetHeight,portrait=W/H<.834
-function measure(){W=innerWidth;H=stage.offsetHeight;portrait=W/H<.834}
+function measure(){W=innerWidth;H=stage.offsetHeight;portrait=W/H<.834;initialSpan=plane.offsetWidth;vapor?.invalidate()}
 function setup(){
  if(!reduced.matches&&craft.getContext('webgl2',{alpha:true,antialias:true})){
     try{
       draw=buildJet(craft);cabin=roomCamera(draw)
+      vapor=vaporTitle(draw.renderer,headline)
+      vapor?.prepare().catch(()=>{vapor=null})
       cabin.ready.then(()=>{
         if(!tour&&cache>.103&&cache<.686&&craft.parentElement===space)openingScene(cache,true)
       })
     }catch(err){console.warn('Switching to pre-rendered aircraft',err);draw=null}
  }
 }
+// Jump targets frame the subject. Chapter indicators change as the
+// new shot appears, before its camera reaches the jump target.
+const starts=[0,.145,.274,.432,.711,.912]
 const keys=[0,.18,.327,.465,.757,1],chapters=['In flight','Flight deck','Lounge','Suite','Cruise','Arrival']
 function jump(el,p=0){stop();const y=el.offsetTop+(el.offsetHeight-el.firstElementChild.offsetHeight)*p;window.scrollTo({top:y,behavior:reduced.matches?'instant':'smooth'})}
 const timeline=one('.timeline')
@@ -42,7 +49,7 @@ const replay=one('#replay')
 function stop(){
  if(!tour)return
  cancelAnimationFrame(tour.frame)
- flightTrigger?.update()
+ ScrollTrigger.update()
  flightTrigger?.getTween()?.progress?.(1)
  tour=null
  wake()
@@ -57,7 +64,7 @@ function landingReplay(){
  runTour(.741)
 }
 replay.onclick=landingReplay
-function runTour(from){
+function runTour(from,until=1){
  const current=story.offsetHeight-H,obj={f:from??scrollY/current}
  if(obj.f>.965)obj.f=0
  play.classList.add('on');play.lastElementChild.textContent='Pause'
@@ -76,11 +83,12 @@ function runTour(from){
    if(last){
      // Give the approach extra screen time without changing wheel contact.
      const approach=ease(obj.f,.737,.776)*(1-ease(obj.f,.83,.867))
-     obj.f=Math.min(1,obj.f+Math.min(126,now-last)/(27000+13000*approach))
+     const pass=1-ease(obj.f,.065,.12)
+     obj.f=Math.min(until,obj.f+Math.min(126,now-last)/(27000+13000*approach+7200*pass))
    }
    last=now
    follow()
-   if(obj.f>=1)stop()
+   if(obj.f>=until)stop()
    else tour.frame=requestAnimationFrame(advance)
  }
  tour={frame:requestAnimationFrame(advance)}
@@ -88,7 +96,7 @@ function runTour(from){
 }
 for(const ev of ['wheel','touchstart','keydown'])window.addEventListener(ev,e=>{if(!play.contains(e.target))stop()},{passive:true})
 document.addEventListener('click',e=>{if(!play.contains(e.target))stop()},true)
-one('#scroll').onclick=()=>jump(story,keys[1])
+one('#scroll').onclick=()=>reduced.matches?jump(story,keys[1]):runTour(undefined,keys[1])
 one('#skip').onclick=()=>{stop();one('#plan').scrollIntoView()}
 let cache=-1,idleSeconds=0,standby=0,lastIdle=0
 const airPicture=one('#air-picture')
@@ -140,9 +148,9 @@ function openingScene(progress,force=false){
  if(cache<=.953){idleSeconds=0;airPicture.classList.remove('drift')}
  else wake()
  let p=reduced.matches?keys[Math.min(5,Math.floor(progress*5.7))]:progress
- const fade=1-ease(p,.012,.085)
+ const fade=1-ease(p,.008,.052)
  opacity(opening,fade)
- opening.inert=p>.075
+ opening.inert=p>.05
  controls.classList.toggle('start',p<.055)
  // The view pulls out of the suite window on a logarithmic dolly,
  // then tracks the flight on a single continuous camera path.
@@ -150,7 +158,25 @@ function openingScene(progress,force=false){
  const z=Math.exp(3.62*approach**2.19)
  const through=ease(p,.12,.147)
  opacity(plane,draw?1-through:through>=1?0:1)
- plane.style.transform='scale('+z+')'
+ // Descend through the type, then line up the flight deck with the lens.
+ const dive=ease(p,.002,.052),level=ease(p,.053,.111)
+ const scale=mix(1,(portrait?1.36*W:Math.min(.90*W,1.58*H))/initialSpan,ease(p,0,.076))
+ const center=(portrait?1.5:-2.8)*dive*(1-level)
+ plane.style.transform='translateY(calc((var(--level) - 50svh) * '+(1-dive)+' + '+center+'svh + (var(--cruise) - 50svh) * '+level+')) scale('+(z*scale)+')'
+ plane.style.zIndex=p<.101?'1':'auto'
+ const skyShade=ease(p,.046,.113)
+ opacity(haze,1-skyShade)
+ opacity(shade,skyShade)
+ const titlePhase=lin(p,.01,.097)
+ const cloud=titlePhase>0&&titlePhase<1&&vapor&&!reduced.matches
+ if(cloud)vapor(titlePhase,W,H,portrait)
+ opacity(headline,cloud?0:1-ease(titlePhase,.08,.72))
+ // Lightweight softening on browsers without a WebGL 2 context.
+ if(!vapor){
+   const spread=titlePhase>0&&titlePhase<.73?ease(titlePhase,.025,.735):0
+   headline.style.filter=spread?'blur('+spread*.16+'em)':'none'
+   headline.style.transform=spread?'scale('+(1+spread*.2)+')':'none'
+ }
  sky.style.transform='scale('+(1+.16*approach-.11*ease(p,.681,.92))+')'
  const times=[[.115,.163,.225,.288],[.235,.288,.373,.438],[.385,.438,.509,.579],[.533,.579,.605,.651]]
  const layers=[]
@@ -171,11 +197,13 @@ function openingScene(progress,force=false){
      img.style.transform='scale('+(1+f*f*(i===3?2.72:.48))+')'
    }
  })
- if((rendered||outside)&&craft.parentElement!==space)space.append(craft)
- opacity(space,rendered?ease(p,.108,.128)*(1-ease(p,.588,.602)):outside?(draw?ease(p,.602,.645):1):0)
+ if((cloud||rendered||outside)&&craft.parentElement!==space)space.append(craft)
+ opacity(space,cloud?1:rendered?ease(p,.108,.128)*(1-ease(p,.588,.602)):outside?(draw?ease(p,.602,.645):1):0)
  if(!outside)opacity(runway,0)
  opacity(shadow,0)
- if(rendered){
+ if(cloud){
+   opacity(craft,1);opacity(aBackup,0);space.style.maskImage='none'
+ }else if(rendered){
    opacity(craft,1)
    opacity(aBackup,0)
    // A soft reflection over the windscreen replaces the hard polygon cut.
@@ -200,17 +228,17 @@ function openingScene(progress,force=false){
    }
    opacity(aBackup,draw?0:1)
  }
- shade.style.opacity=1
  scenes.forEach((el,i)=>{
    const [a,b,c,d]=i===3?[.695,.74,.766,.815]:i===4?[.881,.937,1.07,1.1]:times[i]
    const show=ease(p,a+.01,b)*(1-ease(p,c-.005,d-.022))
    if(i===4)replay.disabled=show<.98
    opacity(el,show);el.style.transform='translateY('+(1-show)*26+'px)'
  })
+ const active=starts.findLastIndex(k=>k<=p)
  chaptersUI.forEach((el,i)=>{
-   let amount=lin(p,keys[i],keys[i+1]??1.01)
-   el.style.setProperty('--progress',(p>=keys[i]?(i===0||i===5?100:Math.max(20,amount*100)):0)+'%')
-   el.setAttribute('aria-current',i===keys.findLastIndex(k=>k<=p)?'step':'false')
+   const amount=lin(p,starts[i],starts[i+1]??1)
+   el.style.setProperty('--progress',(active>=i?(i===0||i===5?100:Math.max(20,amount*100)):0)+'%')
+   el.setAttribute('aria-current',i===active?'step':'false')
  })
  window.Altura?.sound(p)
 }
@@ -413,7 +441,7 @@ function triggers(){
  if(document.readyState==='complete')requestAnimationFrame(loaded)
  else addEventListener('load',loaded,{once:true})
  resize()
- requestAnimationFrame(()=>{if(draw&&scrollY===0){opacity(space,0);draw({span:30})}})
+ requestAnimationFrame(()=>{if(draw&&scrollY===0&&cache<=.01){opacity(space,0);draw({span:30})}})
  if(!reduced.matches){
    gsap.fromTo('.intro img',{xPercent:-9},{xPercent:9,ease:'none',scrollTrigger:{trigger:'.intro',start:'top 90%',end:'bottom 20%',scrub:true}})
  }

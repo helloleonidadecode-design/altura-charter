@@ -11,9 +11,9 @@
 <link rel="preload" as="image" href="media/sky.webp">
 <link rel="preload" as="image" href="media/jet.webp">
 <link rel="preload" href="media/cabins.bin?v=7" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=8">
 <script defer src="app.js?v=5"></script>
-<script defer src="flight.js?v=7"></script>
+<script defer src="flight.js?v=8"></script>
 </head>
 <body>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -48,6 +48,8 @@
 <section class="story" id="charter" aria-label="A flight on the Altura 650">
 <div class="stage">
 <div id="air-picture"><div class="atmosphere"><img class="sky" alt="" fetchpriority="high" src="media/sky.webp"></div>
+<div class="haze"></div>
+<h1><span>Fly</span> <span>Private</span></h1>
 <div id="runway"></div><div class="shadow"></div>
 <div class="approach"><svg class="jet" viewBox="0 0 1672 941" aria-label="A white and red private jet in flight over the clouds" role="img">
 <defs><clipPath id="outline">
@@ -87,8 +89,7 @@
 <div class="port" id="airspace"><img class="backup" src="media/flight.webp" alt=""><canvas id="craft" aria-hidden="true"></canvas></div>
 </div><div class="shade"></div>
 <div class="opening">
-<h1><span>Fly</span> <span>Private</span></h1>
-<p>Private jet charter from Mumbai.<br>Anywhere, on your time.</p>
+<p>Private jet charter from Mumbai. <span>Anywhere, on your time.</span></p>
 <button id="scroll" aria-label="Scroll to enter the aircraft"><span>↓</span> Scroll to fly</button>
 </div>
 <div class="scenes">
