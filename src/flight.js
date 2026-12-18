@@ -22,6 +22,9 @@ function setup(){
  if(!reduced.matches&&craft.getContext('webgl2',{alpha:true,antialias:true})){
     try{
       draw=buildJet(craft);cabin=roomCamera(draw)
+      cabin.ready.then(()=>{
+        if(!tour&&cache>.103&&cache<.686&&craft.parentElement===space)openingScene(cache,true)
+      })
     }catch(err){console.warn('Switching to pre-rendered aircraft',err);draw=null}
  }
 }
@@ -40,7 +43,7 @@ function stop(){
  if(!tour)return
  cancelAnimationFrame(tour.frame)
  flightTrigger?.update()
- flightTrigger?.getTween()?.progress(1)
+ flightTrigger?.getTween()?.progress?.(1)
  tour=null
  wake()
  if(quality<1&&cache>=.602&&scrollY<story.offsetHeight)openingScene(cache,true)
@@ -152,7 +155,7 @@ function openingScene(progress,force=false){
    if(p>a&&p<d)layers.push([i,lin(p,a,d),ease(p,a,b)])
  }
  const outside=p>=.602
- const rendered=draw&&p>.103&&p<.602&&cabin(p,W,H,quality)
+ const rendered=draw&&p>.103&&p<.602&&cabin(p,W,H,Math.max(.84,quality))
  rooms.forEach((img,i)=>{
    const [a,b,c,d]=times[i]
    const alpha=ease(p,i===0?.113:a,b)*(1-ease(p,i===3?c:times[i+1][1]-.007,d))
@@ -378,9 +381,19 @@ function triggers(){
  ScrollTrigger.addEventListener('refresh',resize)
  reduced.addEventListener('change',()=>{stop();ScrollTrigger.refresh()})
  document.fonts.ready.then(()=>ScrollTrigger.refresh())
+ function viewCabin(){
+    stop()
+    const shot=reduced.matches?.428:.325
+    scrollTo({top:Math.round(shot*(story.offsetHeight-H)),behavior:'instant'})
+    flightTrigger?.update()
+    flightTrigger?.getTween()?.progress?.(1)
+    openingScene(shot,true)
+ }
+ addEventListener('hashchange',()=>{if(location.hash==='#interior')viewCabin()})
  const loaded=()=>{
     ScrollTrigger.refresh()
     if(location.hash==='#arrival')landingReplay()
+    else if(location.hash==='#interior')viewCabin()
     else if(location.hash==='#tour'&&!reduced.matches)runTour(0)
     else if(location.hash==='#finale'){
       if(reduced.matches)scrollTo(0,document.documentElement.scrollHeight)
