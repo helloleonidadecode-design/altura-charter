@@ -2,13 +2,17 @@
 
 A private charter concept built with Three.js and GSAP ScrollTrigger. The aircraft, availability and prices are illustrative. The flight planner runs in the browser and downloads a text itinerary. It sends no booking or payment requests.
 
-[Open the GitHub Pages demo](https://helloleonidadecode-design.github.io/altura-charter/?v=8#charter)
+[Open the GitHub Pages demo](https://helloleonidadecode-design.github.io/altura-charter/?v=9#charter)
 
 Scroll through the centered title or choose **Scroll to fly** for the opening pass to the flight deck. **Play tour** continues through the rest of the aircraft and landing.
 
-[View the flight deck](https://helloleonidadecode-design.github.io/altura-charter/?v=8#cockpit), [step inside the 3D cabin](https://helloleonidadecode-design.github.io/altura-charter/?v=8#interior), [play the tour](https://helloleonidadecode-design.github.io/altura-charter/?v=8#tour) or [watch the finale](https://helloleonidadecode-design.github.io/altura-charter/?v=8#finale). On the globe, drag to rotate, select a route to recenter, or use the arrow keys and Enter.
+[View the flight deck](https://helloleonidadecode-design.github.io/altura-charter/?v=9#cockpit), [step inside the 3D cabin](https://helloleonidadecode-design.github.io/altura-charter/?v=9#interior), [play the tour](https://helloleonidadecode-design.github.io/altura-charter/?v=9#tour) or [watch the finale](https://helloleonidadecode-design.github.io/altura-charter/?v=9#finale). On the globe, drag to rotate, select a route to recenter, or use the arrow keys and Enter.
 
-[Replay the landing](https://helloleonidadecode-design.github.io/altura-charter/?v=8#arrival) to jump directly to the approach. The last chapter button starts the same short sequence.
+[Replay the landing](https://helloleonidadecode-design.github.io/altura-charter/?v=9#arrival) to jump directly to the approach. The last chapter button starts the same short sequence.
+
+[About us](https://helloleonidadecode-design.github.io/altura-charter/?v=9#about) · [Contact us](https://helloleonidadecode-design.github.io/altura-charter/?v=9#contact) · [Footer](https://helloleonidadecode-design.github.io/altura-charter/?v=9#footer)
+
+The demo contact form prepares an enquiry in your browser. You can include your current trip, preview the message and copy it. Nothing is sent to a charter desk.
 
 ## Development
 

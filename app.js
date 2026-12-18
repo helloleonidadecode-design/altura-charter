@@ -303,6 +303,7 @@ document.addEventListener('visibilitychange',()=>{if(audioCtx&&playing)document.
 const dialog=$('#booking'),panel=$('#panel');
 const airportLabel=key=>city(key)+' <small>'+key+'</small>';
 function updateForm(){
+  updateEnquiryTrip();
   for(const key of ['origin','destination'])$('#'+key).innerHTML=airportLabel(state[key]);
   $('#date').textContent=state.date?dateLabel(state.date)+ (state.returnDate?' – '+dateLabel(state.returnDate):''):'Select date';
   $('#pax').innerHTML=state.pax+(state.pax===1?' Guest':' Guests');
@@ -410,6 +411,7 @@ function search(){
   $$('.jet-choice').forEach((b,i)=>b.onclick=()=>itinerary(options[i],km,total(options[i])));
 }
 function itinerary(j,km,amount,finished=false){
+  state.jet=jets.indexOf(j);updateEnquiryTrip();
   const rows=[['Aircraft',j.name],['Passengers',state.pax],['Departure',dateLabel(state.date,true)]];
   if(state.returnDate)rows.push(['Return',dateLabel(state.returnDate,true)]);
   rows.push(['Flight time per leg',duration(km,j)]);
@@ -426,11 +428,12 @@ function itinerary(j,km,amount,finished=false){
 }
 $$('#planner [data-pick]').forEach(b=>b.onclick=()=>pick(b.dataset.pick));
 $('.swap').onclick=()=>{[state.origin,state.destination]=[state.destination,state.origin];updateForm()};
-$('#find').onclick=()=>{state.jet=null;search()};
-$$('[data-book]').forEach(b=>b.onclick=()=>{state.jet=null;review()});
+$('#find').onclick=()=>{state.jet=null;updateEnquiryTrip();search()};
+$$('[data-book]').forEach(b=>b.onclick=()=>{state.jet=null;updateEnquiryTrip();review()});
 
 function ticker(){
-  $('.base time').textContent=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST'
+  const now=new Date().toLocaleTimeString('en-GB',{timeZone:'Asia/Kolkata',hour:'2-digit',minute:'2-digit'})+' IST'
+  $$('.base time,.local time').forEach(el=>el.textContent=now)
 }
 ticker();setInterval(ticker,10000)
 function fly(a,b,i=null){
@@ -531,3 +534,42 @@ window.Altura={showRoute, sound(p){
   const filter=window.alturaWind
   if(filter)filter.frequency.setTargetAtTime(150+660*Math.abs(p-.4)+710*Math.exp(-240*(p-.63)**2),audioCtx.currentTime,.14)
 }}
+
+// The demo creates plain text locally. Enquiry values never enter a URL.
+const enquiryForm=$('#enquiry'),enquiryMessage=$('#enquiry-message')
+function currentTrip(){
+  const {origin,destination,date,returnDate,jet}=state
+  const route=city(origin)+' ('+origin+') to '+city(destination)+' ('+destination+')'
+  return [route,travelers(),date&&dateLabel(date,true),returnDate&&'Return '+dateLabel(returnDate,true),jets[jet]?.name].filter(Boolean).join('  /  ')
+}
+function updateEnquiryTrip(){
+  $('#trip-summary').textContent=currentTrip()
+}
+enquiryMessage.oninput=()=>enquiryMessage.setCustomValidity('')
+enquiryForm.onsubmit=e=>{
+  e.preventDefault()
+  const message=enquiryMessage.value.trim()
+  if(!message){
+    enquiryMessage.setCustomValidity('Add a message to preview your enquiry.')
+    enquiryMessage.reportValidity()
+    return
+  }
+  const name=$('#enquiry-name').value.trim(),email=$('#enquiry-email').value.trim()
+  const draft=['Altura charter enquiry',name,email,$('#include-trip').checked?currentTrip():''].filter(Boolean).join('\n')+'\n\n'+message
+  openSheet('Contact us  /  Demo','Your enquiry','<textarea class="draft" readonly rows="9" aria-label="Enquiry text"></textarea><p class="draft-status" role="status">Nothing has been sent. Copy this text to use in your own message.</p>'+action('Copy enquiry','Edit'))
+  const area=$('.draft',panel),status=$('.draft-status',panel)
+  area.value=draft
+  bindNext(async()=>{
+    try{
+      await navigator.clipboard.writeText(draft)
+      status.textContent='Enquiry copied to your clipboard. Nothing was sent.'
+    }catch{
+      area.focus();area.select();area.setSelectionRange(0,draft.length)
+      status.textContent='Text selected. Choose Copy on your device to copy the enquiry.'
+    }
+  },()=>{dialog.close();enquiryMessage.focus({preventScroll:true})})
+}
+$$('[data-info]').forEach(button=>{
+  button.onclick=()=>openSheet('Altura  /  Demo',button.textContent,document.getElementById(button.dataset.info).innerHTML)
+})
+
