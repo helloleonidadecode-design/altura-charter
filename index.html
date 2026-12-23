@@ -3,19 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#103f81">
+<meta name="theme-color" content="#e1e5e9">
 <title>Altura — Private Jet Charter</title>
 <meta name="description" content="Step aboard the Altura 650. Explore the cabin, compare sample charter fares and plan your own private flight.">
-<link rel="icon" href="mark.svg">
-<link rel="preload" as="font" href="media/sans.woff2" type="font/woff2" crossorigin>
-<link rel="preload" as="image" href="media/sky.webp">
-<link rel="preload" as="image" href="media/jet.webp">
-<link rel="preload" href="media/cabins.bin?v=7" as="fetch" crossorigin>
-<link rel="stylesheet" href="style.css?v=9">
-<script defer src="app.js?v=9"></script>
-<script defer src="flight.js?v=8"></script>
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgNTIgNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgZmlsbD0iI2VhMzUzOCI+PHBhdGggZD0iTTEgMzQgMjUgM2g3TDEzIDM0WiBNMjYgMzRsOS0yNiAxNiAyNkgzOUwzMyAyMmwtMyAxMlogTTEzIDI3bDI3LTEwLTI0IDE0eiIvPjwvc3ZnPgo=">
+<link rel="stylesheet" href="studio.css?v=10">
 </head>
 <body>
+<a class="skip-link" href="#plan">Skip to flight planner</a>
 <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
 <defs>
 <symbol id="logo" viewBox="0 0 52 40"><path d="M1 34 25 3h7L13 34Z M26 34l9-26 16 26H39L33 22l-3 12Z M13 27l27-10-24 14z"/></symbol>
@@ -35,28 +30,48 @@
 </defs>
 </svg>
 
-<header id="header">
-<a href="#charter" aria-label="Altura home" class="brand"><svg><use href="#logo"/></svg>ALTURA</a>
-<nav id="nav"><a href="#charter">Charter</a><a href="#routes">Routes</a><a href="#aircraft">Aircraft</a><a href="#cabin">Cabin</a><a href="#fleet">Fleet</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="#contact">Contact us</a></nav><div class="base"><i></i>Mumbai <time></time></div><div class="nav-tools">
-<button id="audio" class="sound" aria-label="Turn sound on" aria-pressed="false" title="Turn sound on"><i></i><i></i><i></i><i></i><i></i></button>
-<button class="cta" data-book>Book a flight <svg class="ic"><use href="#plane"/></svg></button>
-<button class="mobile-menu" aria-label="Open navigation" aria-controls="nav" aria-expanded="false"><svg class="ic"><use href="#menu"/></svg></button>
+<header id="header" class="on-stand">
+<a href="#charter" aria-label="Altura home" class="brand"><svg aria-hidden="true"><use href="#logo"/></svg><span>Private Jet Charter</span></a>
+<div class="quick-nav" role="navigation" aria-label="Quick links"><a href="#routes">Routes</a><a href="#fleet">Fleet</a><a href="#contact">Contact</a></div>
+<div class="nav-tools">
+<button class="sound" aria-label="Turn sound on" aria-pressed="false" title="Turn sound on"><i></i><i></i><i></i><i></i><i></i></button>
+<button class="cta" data-book>Plan a charter</button>
+<button class="mobile-menu" aria-label="Open navigation" aria-controls="nav" aria-expanded="false">Menu<svg class="ic"><use href="#menu"/></svg></button>
 </div>
+<nav id="nav" aria-label="Main">
+<a href="#charter">Home</a><a href="#plan">Flight planner</a><a href="#routes">Routes</a><a href="#aircraft">Aircraft</a><a href="#cabin">Cabin</a><a href="#fleet">Fleet</a><a href="#departures">Departures</a><a href="#about">About us</a><a href="#faq">FAQs</a><a href="#contact">Contact us</a>
+</nav>
 </header>
 
 <main>
 <section class="story" id="charter" aria-label="A flight on the Altura 650">
 <div class="stage">
 <div id="air-picture"><div class="atmosphere"><img class="sky" alt="" fetchpriority="high" src="media/sky.webp"></div>
-<div class="haze"></div>
-<h1><span>Fly</span> <span>Private</span></h1>
+<div class="studio" aria-hidden="true">
+  <div class="floor-shadow"></div>
+  <p class="hero-caption">Private charter from Mumbai <strong>· Altura 650</strong></p>
+</div>
+<h1 aria-label="Altura"><span>Altur</span><span>a</span></h1>
 <div id="runway"></div><div class="shadow"></div>
-<div class="approach"><svg class="jet" viewBox="0 0 1672 941" aria-label="A white and red private jet in flight over the clouds" role="img">
+<div class="approach"><svg class="jet" viewBox="0 0 1672 941" aria-label="The Altura 650, seen head-on with swept wings and twin red engines" role="img">
 <defs><clipPath id="outline">
 <path id="half" d="M837 235.7Q826 234 826 258L577 276Q572 279 580 279.5L826 275 830.5 295 826 345 823 348 824 379Q769 383 739 442C727 400 669 386 636 419C601 453 610 521 666 529L667 535 546 543 143 533Q134 533 130 523L109 455 104 456 119 528Q121 539 135 542L404 561Q409 576 415 562L522 568Q526 587 535 569L627 575 726 586 745 590 790 595Q815 602 837 600Z"/>
 <path transform="translate(1672 0) scale(-1 1)" d="M837 235.7Q826 234 826 258L577 276Q572 279 580 279.5L826 275 830.5 295 826 345 823 348 824 379Q769 383 739 442C727 400 669 386 636 419C601 453 610 521 666 529L667 535 546 543 143 533Q134 533 130 523L109 455 104 456 119 528Q121 539 135 542L404 561Q409 576 415 562L522 568Q526 587 535 569L627 575 726 586 745 590 790 595Q815 602 837 600Z"/>
 </clipPath></defs>
-<image href="media/jet.webp" width="1672" height="941" clip-path="url(#outline)"/>
+<defs>
+<linearGradient id="silver" x1="0" y1="0" x2="1" y2=".22">
+<stop stop-color="white" stop-opacity="0"/><stop offset=".36" stop-color="#f1f6fc" stop-opacity=".14"/>
+<stop offset=".5" stop-color="white" stop-opacity=".72"/><stop offset=".57" stop-color="white" stop-opacity=".34"/>
+<stop offset="1" stop-color="#e4f1ff" stop-opacity="0"/></linearGradient>
+<linearGradient id="key" x1=".3" y1=".23" x2=".72" y2=".67">
+<stop stop-color="#fff" stop-opacity=".09"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+<stop offset=".78" stop-color="#12233c" stop-opacity=".04"/><stop offset="1" stop-color="#0c192e" stop-opacity=".19"/></linearGradient>
+</defs>
+<g clip-path="url(#outline)">
+<image href="media/jet.webp" width="1672" height="941"/>
+<rect width="1672" height="941" fill="url(#key)"/>
+<rect class="sweep" x="-360" y="212" width="276" height="430" fill="url(#silver)"/>
+</g>
 </svg>
 <svg class="engines" viewBox="0 0 1672 941" aria-hidden="true">
 <defs>
@@ -84,29 +99,32 @@
 <circle r="39.9" fill="#070910"/><g class="spool spool-1"><use href="#rotor-wheel"/></g>
 <circle r="39.95" fill="url(#lip-shadow)"/><circle r="39.75" fill="url(#engine-sun)"/>
 </g>
-</svg><div class="glint"></div><i></i><i></i></div>
+</svg></div>
 <div class="interiors"><img src="media/deck.webp" alt="Cockpit looking back into the cabin"><img src="media/lounge.webp" alt="Cream seats in the sunlit lounge"><img src="media/suite.webp" alt="Private bedroom"><img src="media/window.webp" alt="The wing above the clouds"></div>
 <div class="port" id="airspace"><img class="backup" src="media/flight.webp" alt=""><canvas id="craft" aria-hidden="true"></canvas></div>
 </div><div class="shade"></div>
-<div class="opening">
-<p>Private jet charter from Mumbai. <span>Anywhere, on your time.</span></p>
-<button id="scroll" aria-label="Scroll to enter the aircraft"><span>↓</span> Scroll to fly</button>
+<div class="opening" role="group" aria-label="Altura 650 concept specifications">
+<div><span>Passenger capacity</span><strong id="hero-seats">14 guests</strong></div>
+<div><span>Nonstop range</span><strong id="hero-range">13,200 km</strong></div>
 </div>
 <div class="scenes">
-<div><small>01 &nbsp; / &nbsp; Flight deck</small><h2>Your flight.<br>Your schedule.</h2></div>
-<div><small>02 &nbsp; / &nbsp; The lounge</small><h2>Fourteen seats.<br>Only your guests.</h2></div>
-<div><small>03 &nbsp; / &nbsp; Private suite</small><h2>Wake up in<br>another time zone.</h2></div>
-<div><small>04 &nbsp; / &nbsp; Cruising altitude</small><h2>13,200 km<br>without a stop.</h2></div>
-<div><small>05 &nbsp; / &nbsp; Arrival</small><button id="replay" type="button" aria-label="Replay landing"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M3 8a7.3 7.3 0 1 1 1.3 6M3 2v6h6"/></svg>Replay landing</button><h2>From the cabin<br>to your car.</h2></div>
+<div><h2>Inside the flight deck</h2></div>
+<div><h2>A cabin for fourteen</h2></div>
+<div><h2>A suite for overnight flights</h2></div>
+<div><h2>Cruising above the clouds</h2></div>
+<div><button id="replay" type="button" aria-label="Replay landing"><svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M3 8a7.3 7.3 0 1 1 1.3 6M3 2v6h6"/></svg>Replay landing</button><h2>Arrival in Mumbai</h2></div>
 </div>
-<div class="story-controls">
-<button id="play" aria-label="Play flight tour"><span></span><b>Play tour</b></button>
+<div class="story-controls start">
+<div class="dock">
+<button id="audio" class="sound" aria-label="Turn sound on" aria-pressed="false" title="Turn sound on"><i></i><i></i><i></i><i></i><i></i></button>
+<button id="play" aria-label="Play flight tour"><span aria-hidden="true"></span><b>Flight tour</b></button>
+<button class="reserve" data-book>Plan a charter</button>
+</div>
 <div class="timeline" role="group" aria-label="Flight tour chapters"></div>
-<button id="skip">Skip to booking ↓</button>
 </div>
 </div>
 </section>
-<section id="plan" aria-label="Flight planner"><div class="planner" id="planner">
+<section id="plan" aria-labelledby="plan-heading"><div class="plan-heading"><h2 id="plan-heading" tabindex="-1">Plan your flight</h2><p>Compare estimated fares for the entire aircraft. No reservation or payment.</p></div><div class="planner" id="planner">
 <button class="field pick-origin" data-pick="origin"><span class="label"><svg class="ic"><use href="#lift"/></svg>From</span><span class="value" id="origin"></span></button>
 <button class="swap" title="Swap airports" aria-label="Swap airports"><svg class="ic"><use href="#swap"/></svg></button>
 <button class="field pick-destination" data-pick="destination"><span class="label"><svg class="ic"><use href="#land"/></svg>To</span><span class="value" id="destination"></span></button>
@@ -116,64 +134,62 @@
 </div>
 </section>
 <section class="intro">
-<div><small>Altura &nbsp; / &nbsp; Private aviation</small>
-<h2>One aircraft.<br>One schedule.<br><em>Yours.</em></h2>
-<p>Set your departure time, choose your guests and fly direct. Your private cabin stays yours from takeoff to touchdown.</p></div>
+<div><h2>Fly on your own schedule.</h2>
+<p>Choose your airports, travel dates and aircraft for your group. Compare whole-cabin fares and explore the Altura 650 before planning your sample itinerary.</p></div>
 <img alt="Side view of the Altura 650" src="media/long.webp">
 </section>
 <section id="routes"><div class="routes">
 <div class="starfield"></div>
 <div class="globe-wrap"><canvas id="world" role="group" aria-label="Route globe. Drag or use arrow keys to rotate. Enter to centre the route." tabindex="0"></canvas></div>
-<div class="dest"><small>Route explorer</small><h2>Fly to <span class="flaps"></span></h2></div>
+<div class="dest"><h2>Fly to <span class="flaps"></span></h2></div>
 <div class="route-heading"><div class="cities" aria-label="Select a route"></div></div>
 <div class="ticket">
 <div class="ticket-head"><span>Private charter</span><svg><use href="#logo"/></svg></div>
 <div id="pair" aria-live="polite"></div>
 <div class="perforation"></div>
 <div id="flight-info"></div>
-<button class="cta" id="book-route">Plan this flight <svg class="ic"><use href="#plane"/></svg></button>
+<button class="cta" id="book-route">Plan this flight</button>
 </div>
 
 </div>
 </section>
 <section id="aircraft" aria-label="Explore the Altura 650">
 <div class="hangar">
-<div id="a-title"><h2>Long <em>range.</em></h2></div>
+<div id="a-title"><h2>Altura <span>650</span></h2></div>
 <div id="apron"></div><div class="port" id="showroom"><img class="backup" alt="Altura 650 overhead view" src="media/top.webp"></div>
-<div class="spec-copy"><small>Our flagship</small><h2>Altura 650</h2><div><span>Range<b>13,200 km</b></span><span>Cruise<b>905 km/h</b></span><span>Capacity<b>14 guests</b></span></div></div>
-<div class="cut-copy"><small>Cabin plan &nbsp; / &nbsp; Altura 650</small><h2>Room by room.</h2></div>
+<div class="spec-copy"><h2>Altura 650</h2><div><span>Range<b>13,200 km</b></span><span>Cruise<b>905 km/h</b></span><span>Capacity<b>14 guests</b></span></div></div>
+<div class="cut-copy"><h2>Explore the cabin</h2></div>
 <div id="pins"></div>
-<div class="inspect"><div id="room-note"></div><button class="cta" id="board">Step aboard <svg class="ic" aria-hidden="true"><use href="#plane"/></svg></button></div>
+<div class="inspect"><div id="room-note"></div><button class="cta" id="board">Step aboard</button></div>
 <button id="enter" inert><span>Step aboard</span></button>
 <div id="view-controls"><button>Exterior</button><button>Floor plan</button><button>Cutaway</button></div>
 </div>
 </section>
 <section id="cabin">
 <div class="album">
-<div class="album-title"><div><small>On board &nbsp; / &nbsp; Altura 650</small><h2>Above the clouds.</h2></div><div><button aria-label="Previous photo">←</button><button aria-label="Next photo">→</button></div></div>
+<div class="album-title"><div><h2>Inside the Altura 650</h2></div><div><button aria-label="Previous photo">←</button><button aria-label="Next photo">→</button></div></div>
 <div class="track"></div><div class="album-rule"></div>
 </div>
 </section>
 <section id="fleet" class="section">
-<small>The fleet</small><h2>Choose your jet.</h2>
+<h2>Compare the fleet</h2>
 <div id="cards"></div>
 </section>
 <section id="departures" class="section">
-<div class="depart-head"><div><small>Departures &nbsp; / &nbsp; Nonstop</small><h2>From Mumbai.</h2></div><span>Sample one-way fares in INR<br>Prices cover the entire aircraft</span></div>
+<div class="depart-head"><div><h2>Flights from Mumbai</h2></div><span>Sample one-way fares in INR<br>Prices cover the entire aircraft</span></div>
 <div class="row hint"><span>Destination</span><span>Code</span><span>Flight time</span><span>From</span><span></span></div>
 <div id="board-list"></div>
 </section>
 <section id="about" class="section" aria-labelledby="about-heading">
 <div class="about-copy">
-<div class="kicker">About us</div>
-<h2 id="about-heading">Altura, <em>from<br>Mumbai.</em></h2>
+<h2 id="about-heading">About Altura</h2>
 <p>Altura is a Mumbai-based private charter concept. We put the cabin, flight time and whole-aircraft fare side by side so you can plan a trip around the people flying with you.</p>
 <p>A morning flight to Goa for six calls for a different cabin than an overnight trip to London. Explore three jet sizes, walk through the Altura 650 and save a sample itinerary.</p>
-<div class="about-links"><a href="#fleet">Meet the fleet <span aria-hidden="true">&#8599;</span></a><a href="#contact">Contact us <span aria-hidden="true">&#8595;</span></a></div>
+<div class="about-links"><a href="#fleet">Meet the fleet</a><a href="#contact">Contact us</a></div>
 </div>
 <div class="about-images"><img src="media/chair.webp" width="400" height="800" alt="Sunlight on an ivory leather seat in the Altura cabin" loading="lazy"><img src="media/window.webp" width="400" height="800" alt="An Altura wingtip above the clouds" loading="lazy"></div>
 </section>
-<section class="section faq" id="faq"><div><div class="kicker">FAQs</div><h2>Before you fly.</h2></div>
+<section class="section faq" id="faq"><div><h2>Before you fly</h2></div>
 <div class="questions">
 <details><summary>How do I get a charter quote?</summary><p>Choose two airports, a departure date and the number of guests. Search flights to see which jets fit your group and compare full aircraft prices. Select a jet to preview your itinerary.</p></details>
 <details><summary>Is the price per person or per aircraft?</summary><p>Each estimate covers the whole aircraft for your party. The example prices are in Indian rupees and vary with the jet, distance and number of flight legs.</p></details>
@@ -185,8 +201,7 @@
 
 <section id="contact" class="section" aria-labelledby="contact-heading">
 <div class="contact-intro">
-<div class="kicker">Charter desk</div>
-<h2 id="contact-heading">Contact us.</h2>
+<h2 id="contact-heading">Contact us</h2>
 <p>Tell us where you want to fly, when you want to leave and what you need on board.</p>
 <div class="local"><span>Mumbai, India</span><time></time></div>
 </div>
@@ -197,12 +212,12 @@
 </div>
 <label>Message<textarea id="enquiry-message" required maxlength="1800" rows="4" placeholder="How can we help with your trip?"></textarea></label>
 <label class="with-trip"><input id="include-trip" type="checkbox"><span>Include trip details <span id="trip-summary"></span></span></label>
-<div class="enquiry-actions"><p id="demo-note">Demo only. Preview and copy your enquiry here. Nothing is sent.</p><button class="cta" type="submit" aria-describedby="demo-note">Preview enquiry <span aria-hidden="true">&#8599;</span></button></div>
+<div class="enquiry-actions"><p id="demo-note">Demo only. Preview and copy your enquiry here. Nothing is sent.</p><button class="cta" type="submit" aria-describedby="demo-note">Preview enquiry</button></div>
 </form>
 </section>
 <section class="closing" aria-label="Depart from Mumbai">
 <div class="final-sky"></div>
-<div class="final-copy"><div><small>Private charter</small><h2>Wheels up<br>from Mumbai.</h2></div><button data-book class="cta">Plan your flight <svg class="ic" aria-hidden="true"><use href="#plane"/></svg></button></div>
+<div class="final-copy"><div><h2>Plan your next flight</h2></div><button data-book class="cta">Plan your flight</button></div>
 <div class="port" id="final-air"><img class="backup" loading="lazy" src="media/flight.webp" alt="Altura jet landing above the footer"></div>
 </section>
 </main>
@@ -211,7 +226,7 @@
 <div><b>Company</b><a href="#about">About us</a><a href="#contact">Contact us</a><a href="#faq">FAQs</a></div>
 <div><b>Charter</b><a href="#routes">Routes</a><a href="#departures">Departures</a><button data-book>Book a flight</button></div>
 <div><b>Aircraft</b><a href="#fleet">Our fleet</a><a href="#aircraft">Altura 650</a><a href="#cabin">Cabin gallery</a></div>
-<div><b>Explore</b><button id="watch">Play tour</button><button id="flypast">Replay finale</button><a href="#charter">Back to top &#8593;</a></div>
+<div><b>Explore</b><button id="watch">Play tour</button><button id="flypast">Replay finale</button><a href="#charter">Back to top</a></div>
 </div>
 <a class="signature" aria-label="Altura home" href="#charter">ALTURA</a>
 <div class="colophon"><span>&copy; 2026 Altura <span class="footer-base">&nbsp; / &nbsp; Mumbai, India</span></span><div><button data-info="privacy">Privacy</button><button data-info="terms">Terms of use</button></div><span>Demo experience</span></div>
@@ -223,7 +238,7 @@
 <h3>Copies and downloads</h3>
 <p>Copying an enquiry puts the text on your clipboard. Downloading a sample itinerary saves a file on your device. Only share those details with someone you trust.</p>
 <h3>Hosting</h3>
-<p>GitHub Pages hosts this demo. When you open the site, your browser requests its files from GitHub. This preview has no third-party analytics or advertising scripts.</p>
+<p>The testing mirror serves its own images, fonts and scripts. The booking and enquiry forms run on your device.</p>
 </div></template>
 <template id="terms">
 <div class="site-info">
@@ -235,5 +250,11 @@
 <dialog id="booking" aria-labelledby="dialog-title"><div class="sheet"><div class="modal-top"><span class="kicker" id="step"></span><button class="close" aria-label="Close"><svg class="ic"><use href="#x"/></svg></button></div><h2 id="dialog-title" tabindex="-1"></h2><div id="panel"></div></div></dialog>
 
 <dialog id="lightbox" aria-label="Cabin photos"><button class="close" aria-label="Close gallery"><svg class="ic" aria-hidden="true"><use href="#x"/></svg></button><img alt=""><div><button aria-label="Previous image">←</button><p></p><button aria-label="Next image">→</button></div></dialog>
+
+
+
+
+<script src="studio-app.js?v=10"></script>
+<script src="studio-flight.js?v=10"></script>
 </body>
 </html>
